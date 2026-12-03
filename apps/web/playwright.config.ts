@@ -16,6 +16,7 @@ export default defineConfig({
     ? undefined
     : {
         command: "node e2e/server.mjs",
+        gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
         url: baseURL + "/api/health",
       },
 });

@@ -37,6 +37,8 @@ import {
   useMediaQuery,
 } from "@mui/material";
 import type { Health } from "@barner/shared";
+import { FilesPage, type Api } from "./pages/files/FilesPage.js";
+import { VideoPage } from "./pages/files/VideoPage.js";
 import { barnerTheme } from "./theme/theme.js";
 
 function Icon({ children }: { children: string }) {
@@ -81,7 +83,6 @@ function Logo({ large = false }: { large?: boolean }) {
   );
 }
 
-type Api = (path: string, init?: RequestInit) => Promise<Response>;
 const destinations = [
   ["Home", "/"],
   ["Jobs", "/jobs"],
@@ -268,7 +269,7 @@ function App() {
                 <Routes>
                   <Route index element={<Home />} />
                   <Route
-                    path="jobs"
+                    path="jobs/:id?"
                     element={
                       <Empty
                         title="Jobs"
@@ -277,16 +278,8 @@ function App() {
                       />
                     }
                   />
-                  <Route
-                    path="files"
-                    element={
-                      <Empty
-                        title="Files"
-                        message="No files yet."
-                        icon="folder_open"
-                      />
-                    }
-                  />
+                  <Route path="files" element={<FilesPage api={api} />} />
+                  <Route path="videos/:id" element={<VideoPage api={api} />} />
                   <Route
                     path="*"
                     element={

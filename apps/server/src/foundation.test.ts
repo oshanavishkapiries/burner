@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { envSchema, loadConfig } from "./config.js";
 import { openDatabase } from "./db.js";
+import { Storage } from "./storage/service.js";
 import { createApp } from "./app.js";
 import { checkShaping } from "./health.js";
 
@@ -66,6 +67,8 @@ it("applies migrations once, enables WAL and foreign keys, and reopens existing 
   });
   expect(second.prepare("SELECT * FROM schema_migrations").all()).toEqual([
     { version: 1 },
+    { version: 2 },
+    { version: 3 },
   ]);
   expect(second.prepare("SELECT ip FROM login_failures").get()).toEqual({
     ip: "test",
@@ -74,11 +77,17 @@ it("applies migrations once, enables WAL and foreign keys, and reopens existing 
 
 async function fixture(path = ":memory:", overrides = {}) {
   let time = Date.now();
+  const config = loadConfig({ ...env, ...overrides });
+  const db = openDatabase(path);
+  const root = mkdtempSync(join(tmpdir(), "barner-foundation-"));
+  cleanup.push(() => rmSync(root, { force: true, recursive: true }));
+  const now = () => time;
   const app = await createApp(
-    loadConfig({ ...env, ...overrides }),
-    openDatabase(path),
+    config,
+    db,
     health,
-    () => time,
+    now,
+    new Storage(db, root, config.STORAGE_LIMIT, config.RETENTION_DAYS, { now }),
   );
   cleanup.push(() => app.close());
   const login = (passcode = env.BARNER_PASSCODE, remoteAddress = "192.0.2.1") =>
@@ -220,10 +229,16 @@ it("reports degraded health and refuses authenticated burn and preview requests"
     status: "degraded" as const,
     sinhalaShaping: false,
   };
+  const config = loadConfig(env);
+  const db = openDatabase(":memory:");
+  const root = mkdtempSync(join(tmpdir(), "barner-foundation-"));
+  cleanup.push(() => rmSync(root, { force: true, recursive: true }));
   const app = await createApp(
-    loadConfig(env),
-    openDatabase(":memory:"),
+    config,
+    db,
     broken,
+    Date.now,
+    new Storage(db, root, config.STORAGE_LIMIT, config.RETENTION_DAYS),
   );
   cleanup.push(() => app.close());
   expect((await app.inject("/api/health")).json()).toEqual(broken);

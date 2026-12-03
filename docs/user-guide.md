@@ -88,3 +88,34 @@ Plain HTTP sends the passcode unencrypted. For remote access, use a VPN or
 terminate HTTPS at your own reverse proxy and restrict direct access to
 Barner's HTTP port. Check your VPS provider's acceptable-use policy before
 using BitTorrent. Some providers forbid it.
+
+## Managing files
+
+Open **Files** to browse the library. Use **Videos**, **Subtitles**, **Outputs**,
+or **Previews** to filter by type and **Search files** to find a filename.
+Selecting a video name opens its source page.
+
+The **Storage** meter shows used, reserved, and available space. The effective
+limit uses the smaller of `STORAGE_LIMIT` and the disk capacity available to
+Barner after leaving 2 GiB free. Active operations reserve space before writing.
+If a reservation will not fit, Barner reports the amount needed and the space
+available. Existing files stay in the library until you delete them or their
+retention period ends.
+
+Unpinned videos, subtitles, and outputs are eligible for automatic deletion
+`RETENTION_DAYS` days after creation. Set `RETENTION_DAYS=0` to keep those files
+indefinitely. Unpinned previews are eligible after 24 hours. Barner checks at
+startup and hourly. Choose **Pin** to keep a file, or **Unpin** to restore its
+countdown from the original creation date. Active jobs protect the files they use.
+
+Use **Delete** for one file or select several and choose **Delete selected**.
+The confirmation shows how much space the deletion will free. If you see **Used
+by an active job**, **View job** opens its job link. A **Missing** file can still
+be removed from the library with **Delete**.
+
+**Download** saves the file. **Copy link** copies its full URL for sharing or
+for use in a download manager that supports resume. Anyone with the link can
+download the file without signing in. In **Link settings**, use **Expires at**
+and **Save expiry** to set a deadline, **Clear expiry** to remove it, **Revoke**
+to disable a link, or **Regenerate** to replace the URL. Deleting a file also
+disables its links.

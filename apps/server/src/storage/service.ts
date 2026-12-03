@@ -1,0 +1,436 @@
+import { randomUUID } from "node:crypto";
+import { EventEmitter } from "node:events";
+import { lstatSync, mkdirSync, readdirSync, statfsSync } from "node:fs";
+import { rm, stat } from "node:fs/promises";
+import { join } from "node:path";
+import { Readable } from "node:stream";
+import type Database from "better-sqlite3";
+import {
+  formatBytes,
+  type FileKind,
+  type LibraryEvent,
+  type StorageUsage,
+} from "@barner/shared";
+import {
+  hasCode,
+  LocalAdapter,
+  type StorageAdapter,
+  type StorageSource,
+} from "./adapter.js";
+import { DownloadLinks } from "./links.js";
+
+const day = 86_400_000;
+const margin = 2 * 1024 ** 3;
+type FileInput = {
+  kind: FileKind;
+  name: string;
+  mime: string;
+  sourceFileId?: string;
+  originJobId?: string;
+};
+type FileRow = Omit<FileInput, "sourceFileId" | "originJobId"> & {
+  id: string;
+  adapter: string;
+  key: string;
+  size: number;
+  pinned: number;
+  createdAt: number;
+  status: "ready" | "missing";
+  sourceFileId: string | null;
+  originJobId: string | null;
+};
+type Reservation = { id: string; ownerJobId: string | null; bytes: number };
+const fileColumns =
+  "*, created_at AS createdAt, source_file_id AS sourceFileId, origin_job_id AS originJobId";
+
+export class InsufficientStorage extends Error {
+  constructor(
+    readonly required: number,
+    readonly available: number,
+  ) {
+    super(
+      `Needs ${formatBytes(required)}, ${formatBytes(available)} available`,
+    );
+  }
+}
+export class FileInUse extends Error {
+  constructor(readonly jobId: string) {
+    super("Used by an active job");
+  }
+}
+
+function entries(path: string) {
+  try {
+    return readdirSync(path, { withFileTypes: true });
+  } catch (error) {
+    if (hasCode(error, "ENOENT")) return [];
+    throw error;
+  }
+}
+function treeSize(path: string): number {
+  try {
+    const info = lstatSync(path);
+    if (info.isFile()) return info.size;
+    if (info.isDirectory())
+      return entries(path).reduce(
+        (sum, entry) => sum + treeSize(join(path, entry.name)),
+        0,
+      );
+    return 0;
+  } catch (error) {
+    if (hasCode(error, "ENOENT")) return 0;
+    throw error;
+  }
+}
+function checkBytes(bytes: number) {
+  if (!Number.isSafeInteger(bytes) || bytes < 0)
+    throw new Error("Invalid storage size");
+}
+
+export class Storage {
+  readonly events = new EventEmitter<{
+    change: [LibraryEvent, string?];
+  }>().setMaxListeners(0);
+  readonly links: DownloadLinks;
+  private readonly local: LocalAdapter;
+  private readonly adapters = new Map<string, StorageAdapter>();
+  private readonly fileUse = new Set<(fileId: string) => string | undefined>();
+  private readonly activeJobs = new Set<(jobId: string) => boolean>();
+  private readonly removing = new Set<string>();
+  private readonly now: () => number;
+  private readonly statfs: (root: string) => { bavail: number; bsize: number };
+  private readonly jobsPath: string;
+
+  constructor(
+    private readonly db: Database.Database,
+    private readonly root: string,
+    private readonly limit: number,
+    private readonly retentionDays: number,
+    options: {
+      now?: () => number;
+      statfs?: (root: string) => { bavail: number; bsize: number };
+      adapters?: StorageAdapter[];
+    } = {},
+  ) {
+    this.now = options.now ?? Date.now;
+    this.statfs = options.statfs ?? statfsSync;
+    this.jobsPath = join(root, "tmp", "jobs");
+    mkdirSync(this.jobsPath, { recursive: true });
+    this.local = new LocalAdapter(join(root, "files"));
+    for (const adapter of [this.local, ...(options.adapters ?? [])]) {
+      if (this.adapters.has(adapter.id))
+        throw new Error("Duplicate storage adapter");
+      this.adapters.set(adapter.id, adapter);
+    }
+    this.links = new DownloadLinks(db, root, this.now);
+  }
+
+  adapter(id: string): StorageAdapter {
+    const adapter = this.adapters.get(id);
+    if (!adapter) throw new Error("Unknown storage adapter");
+    return adapter;
+  }
+
+  get(id: string) {
+    return this.db
+      .prepare(`SELECT ${fileColumns} FROM files WHERE id = ?`)
+      .get(id) as FileRow | undefined;
+  }
+
+  list() {
+    return this.db
+      .prepare(
+        `SELECT ${fileColumns} FROM files ORDER BY created_at DESC, rowid DESC`,
+      )
+      .all() as FileRow[];
+  }
+
+  private reservations() {
+    return this.db
+      .prepare("SELECT id, owner_job_id AS ownerJobId, bytes FROM reservations")
+      .all() as Reservation[];
+  }
+
+  usage(): StorageUsage {
+    const { bytes } = this.db
+      .prepare(
+        "SELECT coalesce(sum(size), 0) AS bytes FROM files WHERE status = 'ready'",
+      )
+      .get() as { bytes: number };
+    const owners = new Map<string, number>();
+    let reserved = 0;
+    for (const reservation of this.reservations()) {
+      reserved += reservation.bytes;
+      if (reservation.ownerJobId)
+        owners.set(
+          reservation.ownerJobId,
+          (owners.get(reservation.ownerJobId) ?? 0) + reservation.bytes,
+        );
+    }
+    const temp = join(this.root, "tmp");
+    let used = bytes;
+    for (const entry of entries(temp)) {
+      if (entry.name !== "jobs") {
+        used += treeSize(join(temp, entry.name));
+        continue;
+      }
+      for (const job of entries(this.jobsPath)) {
+        const size = treeSize(join(this.jobsPath, job.name));
+        used += size;
+        reserved -= Math.min(size, owners.get(job.name) ?? 0);
+      }
+    }
+    const disk = this.statfs(this.root);
+    const budget = Math.max(
+      0,
+      Math.min(this.limit, used + disk.bavail * disk.bsize - margin),
+    );
+    return {
+      used,
+      reserved,
+      budget,
+      limit: this.limit,
+      available: Math.max(0, budget - used - reserved),
+    };
+  }
+
+  private checkAvailable(bytes: number) {
+    const { available } = this.usage();
+    if (bytes > available) throw new InsufficientStorage(bytes, available);
+  }
+
+  reserve(bytes: number, ownerJobId?: string) {
+    checkBytes(bytes);
+    const id = randomUUID();
+    this.db
+      .transaction(() => {
+        this.checkAvailable(bytes);
+        this.db
+          .prepare("INSERT INTO reservations VALUES (?, ?, ?, ?)")
+          .run(id, ownerJobId ?? null, bytes, this.now());
+      })
+      .immediate();
+    this.events.emit("change", "storage.changed");
+    return id;
+  }
+
+  grow(id: string, extraBytes: number) {
+    checkBytes(extraBytes);
+    this.db
+      .transaction(() => {
+        this.checkAvailable(extraBytes);
+        const result = this.db
+          .prepare("UPDATE reservations SET bytes = bytes + ? WHERE id = ?")
+          .run(extraBytes, id);
+        if (!result.changes) throw new Error("Unknown reservation");
+      })
+      .immediate();
+    this.events.emit("change", "storage.changed");
+  }
+
+  release(id: string) {
+    const result = this.db
+      .transaction(() =>
+        this.db.prepare("DELETE FROM reservations WHERE id = ?").run(id),
+      )
+      .immediate();
+    if (result.changes) this.events.emit("change", "storage.changed");
+  }
+
+  convertToFile(
+    input: FileInput,
+    location: { adapter: string; key: string; size: number },
+    reservationId: string,
+    id = randomUUID(),
+  ) {
+    checkBytes(location.size);
+    this.adapter(location.adapter);
+    const file = this.db
+      .transaction(() => {
+        const reservation = this.db
+          .prepare("SELECT bytes FROM reservations WHERE id = ?")
+          .get(reservationId) as { bytes: number } | undefined;
+        if (!reservation || location.size > reservation.bytes)
+          throw new Error("File exceeds its storage reservation");
+        this.db
+          .prepare(
+            `INSERT INTO files (id, kind, name, size, mime, adapter, key, source_file_id, origin_job_id, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          )
+          .run(
+            id,
+            input.kind,
+            input.name.toWellFormed(),
+            location.size,
+            input.mime,
+            location.adapter,
+            location.key,
+            input.sourceFileId ?? null,
+            input.originJobId ?? null,
+            this.now(),
+          );
+        this.links.create(id);
+        this.db
+          .prepare("DELETE FROM reservations WHERE id = ?")
+          .run(reservationId);
+        return this.get(id)!;
+      })
+      .immediate();
+    this.events.emit("change", "file.created", id);
+    this.events.emit("change", "storage.changed");
+    return file;
+  }
+
+  async store(input: FileInput, source: StorageSource, bytes: number) {
+    const reservation = this.reserve(bytes, input.originJobId);
+    const id = randomUUID();
+    const month = new Date(this.now())
+      .toISOString()
+      .slice(0, 7)
+      .replace("-", "/");
+    const clean = input.name
+      .toWellFormed()
+      .replace(/[\\/:\u0000-\u001f\u007f]/g, "_")
+      .replace(/^\.+/, "");
+    const name = Array.from(clean).slice(0, 60).join("") || "file";
+    const key = `${input.kind}/${month}/${id}/${name}`;
+    const adapter = this.local.id;
+    try {
+      let size: number;
+      if ("fromPath" in source) {
+        if ((await stat(source.fromPath)).size > bytes)
+          throw new Error("File exceeds its storage reservation");
+        ({ size } = await this.local.put(key, source));
+      } else {
+        const input = source;
+        async function* bounded() {
+          let written = 0;
+          for await (const chunk of input) {
+            const data = Buffer.isBuffer(chunk)
+              ? chunk
+              : Buffer.from(chunk as string | Uint8Array);
+            written += data.length;
+            if (written > bytes)
+              throw new Error("File exceeds its storage reservation");
+            yield data;
+          }
+        }
+        ({ size } = await this.local.put(key, Readable.from(bounded())));
+      }
+      return this.convertToFile(input, { adapter, key, size }, reservation, id);
+    } catch (error) {
+      await this.local.delete(key);
+      throw error;
+    } finally {
+      this.release(reservation);
+    }
+  }
+
+  registerFileUse(predicate: (fileId: string) => string | undefined) {
+    this.fileUse.add(predicate);
+    return () => this.fileUse.delete(predicate);
+  }
+
+  registerActiveJob(predicate: (jobId: string) => boolean) {
+    this.activeJobs.add(predicate);
+    return () => this.activeJobs.delete(predicate);
+  }
+
+  private usingJob(id: string) {
+    for (const predicate of this.fileUse) {
+      const job = predicate(id);
+      if (job) return job;
+    }
+  }
+
+  pin(id: string, pinned: boolean) {
+    if (this.removing.has(id)) return false;
+    const result = this.db
+      .prepare("UPDATE files SET pinned = ? WHERE id = ? AND status = 'ready'")
+      .run(Number(pinned), id);
+    if (result.changes) this.events.emit("change", "file.updated", id);
+    return result.changes > 0;
+  }
+
+  markMissing(id: string) {
+    const result = this.db
+      .prepare(
+        "UPDATE files SET status = 'missing' WHERE id = ? AND status = 'ready'",
+      )
+      .run(id);
+    if (result.changes) {
+      this.events.emit("change", "file.updated", id);
+      this.events.emit("change", "storage.changed");
+    }
+  }
+
+  async delete(ids: string[]) {
+    const files = [...new Set(ids)]
+      .map((id) => this.get(id))
+      .filter(
+        (file): file is FileRow =>
+          file !== undefined && !this.removing.has(file.id),
+      );
+    for (const file of files) {
+      const jobId = this.usingJob(file.id);
+      if (jobId) throw new FileInUse(jobId);
+    }
+    for (const file of files) this.removing.add(file.id);
+    try {
+      await Promise.allSettled(
+        files.map(async (file) => {
+          await this.adapter(file.adapter).delete(file.key);
+          this.db.prepare("DELETE FROM files WHERE id = ?").run(file.id);
+          this.events.emit("change", "file.deleted", file.id);
+          this.events.emit("change", "storage.changed");
+        }),
+      ).then((results) => {
+        const failure = results.find((result) => result.status === "rejected");
+        if (failure) throw failure.reason;
+      });
+    } finally {
+      for (const file of files) this.removing.delete(file.id);
+    }
+  }
+
+  deletesAt(file: FileRow) {
+    const days = file.kind === "preview" ? 1 : this.retentionDays;
+    return days && !file.pinned && file.status === "ready"
+      ? file.createdAt + days * day
+      : null;
+  }
+
+  async sweep() {
+    for (const entry of this.list()) {
+      const file = this.get(entry.id);
+      if (!file) continue;
+      const expiry = this.deletesAt(file);
+      if (expiry !== null && expiry <= this.now() && !this.usingJob(file.id))
+        await this.delete([file.id]);
+    }
+  }
+
+  async startup() {
+    const active = (id: string) =>
+      [...this.activeJobs].some((predicate) => predicate(id));
+    for (const entry of entries(this.jobsPath)) {
+      if (!active(entry.name))
+        await rm(join(this.jobsPath, entry.name), {
+          recursive: true,
+          force: true,
+        });
+    }
+    for (const reservation of this.reservations()) {
+      if (!reservation.ownerJobId || !active(reservation.ownerJobId))
+        this.release(reservation.id);
+    }
+    for (const file of this.list()) {
+      if (
+        file.status === "ready" &&
+        !(await this.adapter(file.adapter).stat(file.key))
+      )
+        this.markMissing(file.id);
+    }
+    await this.sweep();
+  }
+}

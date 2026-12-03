@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { LogController, type FastifyRequest } from "fastify";
 import cookies from "@fastify/cookie";
 import staticFiles from "@fastify/static";
 import { existsSync } from "node:fs";
@@ -7,15 +7,32 @@ import type Database from "better-sqlite3";
 import type { Health } from "@barner/shared";
 import { subtitleFonts } from "./health.js";
 import { registerAuth } from "./auth.js";
+import { Storage } from "./storage/service.js";
+import { registerDownloads } from "./storage/download.js";
+import { registerStorageRoutes } from "./storage/routes.js";
 import type { Config } from "./config.js";
+
+class RequestLogging extends LogController {
+  override isLogDisabled(request: FastifyRequest) {
+    return request.url.startsWith("/d/") || super.isLogDisabled(request);
+  }
+}
 
 export async function createApp(
   config: Config,
   db: Database.Database,
   health: Health,
   now = Date.now,
+  storage = new Storage(
+    db,
+    "/data",
+    config.STORAGE_LIMIT,
+    config.RETENTION_DAYS,
+    { now },
+  ),
 ) {
   const app = Fastify({
+    logController: new RequestLogging(),
     logger: {
       level: config.LOG_LEVEL,
       redact: [
@@ -27,6 +44,18 @@ export async function createApp(
   });
   await app.register(cookies);
   registerAuth(app, db, config, now);
+  await storage.startup();
+  registerStorageRoutes(app, storage, config.PUBLIC_URL);
+  registerDownloads(app, storage, now);
+  let sweeping: Promise<void> | undefined;
+  const sweep = setInterval(() => {
+    sweeping ??= storage
+      .sweep()
+      .catch((error) => app.log.error(error, "Storage retention sweep failed"))
+      .finally(() => {
+        sweeping = undefined;
+      });
+  }, 3_600_000).unref();
   app.get("/api/health", async () => health);
   app.get("/api/fonts", async () => ({ families: await subtitleFonts() }));
   app.addHook("onRequest", async (request, reply) => {
@@ -35,12 +64,10 @@ export async function createApp(
       request.method === "POST" &&
       /^\/api\/videos\/[^/]+\/(?:burns|preview)(?:\?|$)/.test(request.url)
     ) {
-      return reply
-        .code(503)
-        .send({
-          message:
-            "Sinhala shaping is unavailable. Burn and preview require a working media toolchain.",
-        });
+      return reply.code(503).send({
+        message:
+          "Sinhala shaping is unavailable. Burn and preview require a working media toolchain.",
+      });
     }
   });
   app.get("/api/system", async () => {
@@ -69,6 +96,8 @@ export async function createApp(
     });
   }
   app.addHook("onClose", async () => {
+    clearInterval(sweep);
+    await sweeping;
     db.close();
   });
   return app;

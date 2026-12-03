@@ -5,6 +5,14 @@ const baseURL = external ?? "http://127.0.0.1:18435";
 export default defineConfig({
   testDir: "./e2e",
   workers: 1,
+  projects: [
+    { name: "app", testIgnore: "**/login-lockout.spec.ts" },
+    {
+      name: "lockout",
+      testMatch: "**/login-lockout.spec.ts",
+      dependencies: ["app"],
+    },
+  ],
   use: {
     baseURL,
     browserName: "chromium",

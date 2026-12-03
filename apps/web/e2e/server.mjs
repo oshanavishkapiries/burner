@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { readFile, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { JobError } from "../../server/dist/jobs/process.js";
@@ -18,6 +19,10 @@ const config = loadConfig({
 });
 const root = mkdtempSync(join(tmpdir(), "barner-e2e-"));
 process.on("exit", () => rmSync(root, { force: true, recursive: true }));
+const fontConfig = join(root, "fonts.conf");
+const fonts = fileURLToPath(new URL("../../../fonts/", import.meta.url));
+writeFileSync(fontConfig, `<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>${fonts}</dir><cachedir>${root}</cachedir></fontconfig>`);
+process.env.FONTCONFIG_FILE = fontConfig;
 const db = openDatabase(":memory:");
 const GiB = 1024 ** 3;
 let seededAt = Date.now() - 5 * 86_400_000;

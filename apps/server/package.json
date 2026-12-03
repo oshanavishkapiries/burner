@@ -9,11 +9,15 @@
   "dependencies": {
     "@barner/shared": "*",
     "@fastify/cookie": "^11",
+    "@fastify/multipart": "^10.1.9",
     "@fastify/static": "^11.0.0",
     "@tus/file-store": "^2.1.2",
     "@tus/server": "^2.4.7",
     "better-sqlite3": "^12",
-    "fastify": "^5"
+    "chardet": "^2.2.0",
+    "fast-xml-parser": "^5.12.1",
+    "fastify": "^5",
+    "iconv-lite": "^0.7.3"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7"

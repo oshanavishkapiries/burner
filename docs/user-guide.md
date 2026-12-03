@@ -192,3 +192,29 @@ associated with the video appear under **Subtitles**.
 Barner kept the source after the end failed a decode check. If Barner cannot open
 the file, find a video stream, or determine the duration, it removes the source
 and records “This file is not a playable video” in **Jobs**.
+
+## Adding subtitles
+
+Open a video and find **Subtitles**. Select a companion file or an embedded
+track under **Subtitle source**, or use **Choose subtitle files**. You can also
+drop files onto the card. A successful upload becomes the selected source.
+Choose both the matching `.idx` and `.sub` files together for VobSub.
+
+Text formats include SRT, WebVTT, ASS, SSA, MicroDVD, SubViewer, SBV, SAMI,
+and TTML/DFXP. Barner detects the text encoding and shows the first five cues
+and their times. If the text looks wrong, change **Encoding** to re-read the
+original file. Unicode UTF-8 is a good choice when saving subtitles yourself.
+PGS (`.sup`), VobSub, and embedded bitmap tracks are shown as **Image subtitles**.
+
+Open **Advanced** to choose **Font**, **Size**, **Text colour**, **Outline colour**,
+**Outline width**, **Shadow**, **Background box**, **Box opacity (%)**, **Bold**,
+**Position**, and **Vertical margin (%)**. The browser remembers style options
+for new videos. ASS and SSA retain their own styling and positioning until you
+enable **Override file styles**. Image subtitles support **Timing shift (ms)**.
+A negative shift moves cues earlier and a positive shift moves them later.
+For example, enter `-1500` if the subtitles are 1.5 seconds late. Each new video
+starts with a shift of zero.
+
+To add a font, place its `.ttf` or `.otf` file in the `fonts` folder of your
+Barner data volume (`/data/fonts` inside the container). Restart Barner and
+reopen **Advanced** to find its family in **Font**.

@@ -19,6 +19,7 @@ import { registerLink } from "./ingest/link.js";
 import { registerTorrent } from "./ingest/torrent.js";
 import { registerUploads } from "./ingest/uploads.js";
 import { registerAnalysis, registerVideoRoutes } from "./media/routes.js";
+import { registerSubtitleRoutes } from "./subtitles/routes.js";
 import type { Config } from "./config.js";
 
 class RequestLogging extends LogController {
@@ -82,6 +83,7 @@ export async function createApp(
   const describeFile = registerStorageRoutes(app, storage, config.PUBLIC_URL);
   registerJobRoutes(app, jobs, storage, describeFile);
   registerVideoRoutes(app, jobs, storage, describeFile);
+  await registerSubtitleRoutes(app, db, storage);
   jobs.start();
   registerDownloads(app, storage, now);
   let sweeping: Promise<void> | undefined;
@@ -94,7 +96,7 @@ export async function createApp(
       });
   }, 3_600_000).unref();
   app.get("/api/health", async () => health);
-  app.get("/api/fonts", async () => ({ families: await subtitleFonts() }));
+  app.get("/api/fonts", async () => ({ families: await subtitleFonts(storage.fontsPath) }));
   app.addHook("onRequest", async (request, reply) => {
     if (
       !health.sinhalaShaping &&

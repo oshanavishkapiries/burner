@@ -29,8 +29,10 @@ export type FileInput = {
   sourceFileId?: string;
   additionalSourceIds?: string[];
   originJobId?: string;
+  subtitleUploaded?: boolean;
+  subtitleCompanion?: boolean;
 };
-type FileRow = Omit<FileInput, "sourceFileId" | "originJobId" | "additionalSourceIds"> & {
+type FileRow = Omit<FileInput, "sourceFileId" | "originJobId" | "additionalSourceIds" | "subtitleUploaded" | "subtitleCompanion"> & {
   id: string;
   adapter: string;
   key: string;
@@ -40,10 +42,12 @@ type FileRow = Omit<FileInput, "sourceFileId" | "originJobId" | "additionalSourc
   status: "ready" | "missing";
   sourceFileId: string | null;
   originJobId: string | null;
+  subtitleUploaded: number;
+  subtitleCompanion: number;
 };
 type Reservation = { id: string; ownerJobId: string | null; bytes: number };
 const fileColumns =
-  "*, created_at AS createdAt, source_file_id AS sourceFileId, origin_job_id AS originJobId";
+  "*, created_at AS createdAt, source_file_id AS sourceFileId, origin_job_id AS originJobId, subtitle_uploaded AS subtitleUploaded, subtitle_companion AS subtitleCompanion";
 
 export class InsufficientStorage extends Error {
   constructor(
@@ -101,6 +105,7 @@ export class Storage {
   private readonly removing = new Set<string>();
   private readonly now: () => number;
   private readonly statfs: (root: string) => { bavail: number; bsize: number };
+  readonly fontsPath: string;
   readonly jobsPath: string;
   readonly uploadsPath: string;
 
@@ -117,6 +122,7 @@ export class Storage {
   ) {
     this.now = options.now ?? Date.now;
     this.statfs = options.statfs ?? statfsSync;
+    this.fontsPath = join(root, "fonts");
     this.jobsPath = join(root, "tmp", "jobs");
     this.uploadsPath = join(root, "tmp", "uploads");
     mkdirSync(this.jobsPath, { recursive: true });
@@ -141,12 +147,12 @@ export class Storage {
       .get(id) as FileRow | undefined;
   }
 
-  list() {
+  list(includeCompanions = false) {
     return this.db
       .prepare(
-        `SELECT ${fileColumns} FROM files ORDER BY created_at DESC, rowid DESC`,
+        `SELECT ${fileColumns} FROM files WHERE (? OR subtitle_companion = 0) ORDER BY created_at DESC, rowid DESC`,
       )
-      .all() as FileRow[];
+      .all(Number(includeCompanions)) as FileRow[];
   }
 
   subtitles(videoId: string) {
@@ -155,6 +161,12 @@ export class Storage {
         AND (source_file_id = ? OR id IN (SELECT subtitle_id FROM subtitle_sources WHERE video_id = ?))
         ORDER BY name COLLATE NOCASE`,
     ).all(videoId, videoId) as FileRow[];
+  }
+
+  subtitleCompanion(file: FileRow) {
+    return this.db.prepare(
+      `SELECT ${fileColumns} FROM files WHERE source_file_id = ? AND subtitle_companion = 1`,
+    ).get(file.id) as FileRow | undefined;
   }
 
   private reservations() {
@@ -299,8 +311,8 @@ export class Storage {
   ) {
     this.db
       .prepare(
-        `INSERT INTO files (id, kind, name, size, mime, adapter, key, source_file_id, origin_job_id, created_at, analysis_state)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO files (id, kind, name, size, mime, adapter, key, source_file_id, origin_job_id, created_at, analysis_state, subtitle_uploaded, subtitle_companion)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
@@ -314,6 +326,8 @@ export class Storage {
         input.originJobId ?? null,
         this.now(),
         input.kind === "video" && input.originJobId ? "pending" : null,
+        Number(input.subtitleUploaded ?? false),
+        Number(input.subtitleCompanion ?? false),
       );
     if (input.additionalSourceIds?.length) {
       const insert = this.db.prepare("INSERT INTO subtitle_sources VALUES (?, ?)");
@@ -487,7 +501,11 @@ export class Storage {
   }
 
   async delete(ids: string[], exceptJobId?: string) {
-    const files = [...new Set(ids)]
+    const companions = ids.map((id) => this.get(id)).flatMap((file) => {
+      const companion = file && this.subtitleCompanion(file);
+      return companion ? [companion.id] : [];
+    });
+    const files = [...new Set([...ids, ...companions])]
       .map((id) => this.get(id))
       .filter(
         (file): file is FileRow =>
@@ -562,7 +580,7 @@ export class Storage {
       if (!reservation.ownerJobId || !this.hasActiveJob(reservation.ownerJobId))
         this.release(reservation.id);
     }
-    for (const file of this.list()) {
+    for (const file of this.list(true)) {
       if (
         file.status === "ready" &&
         !(await this.adapter(file.adapter).stat(file.key))

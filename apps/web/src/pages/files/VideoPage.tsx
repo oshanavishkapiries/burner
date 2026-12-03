@@ -13,12 +13,8 @@ import {
   Typography,
 } from "@mui/material";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import {
-  formatBytes,
-  type LibraryFile,
-  type MediaInfo,
-  type VideoDetails,
-} from "@barner/shared";
+import { formatBytes, type MediaInfo, type VideoDetails } from "@barner/shared";
+import { Subtitles } from "./Subtitles.js";
 import type { Api } from "./FilesPage.js";
 
 const damagedWarning =
@@ -222,7 +218,6 @@ export function VideoPage({ api }: { api: Api }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [details, setDetails] = useState<VideoDetails | null>();
-  const [subtitles, setSubtitles] = useState<LibraryFile[]>([]);
   const [loadError, setLoadError] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -231,7 +226,6 @@ export function VideoPage({ api }: { api: Api }) {
     let current = 0;
     let active = true;
     setDetails(undefined);
-    setSubtitles([]);
     setLoadError(false);
     setConfirm(false);
     setDeleteError("");
@@ -253,17 +247,6 @@ export function VideoPage({ api }: { api: Api }) {
         if (active && request === current) setLoadError(true);
       }
     }
-    async function refreshSubtitles() {
-      try {
-        const response = await api(path + "/subtitles");
-        const files = response.ok
-          ? ((await response.json()) as LibraryFile[])
-          : [];
-        if (active) setSubtitles(files);
-      } catch {
-        // The inventory remains available if associated subtitles cannot load.
-      }
-    }
     events.onopen = () => {
       void refresh();
     };
@@ -271,12 +254,10 @@ export function VideoPage({ api }: { api: Api }) {
     events.addEventListener("job.created", refresh);
     function fileChanged(event: MessageEvent<string>) {
       if ((JSON.parse(event.data) as { id?: string }).id === id) void refresh();
-      else void refreshSubtitles();
     }
     for (const event of ["file.created", "file.updated", "file.deleted"])
       events.addEventListener(event, fileChanged);
     void refresh();
-    void refreshSubtitles();
     return () => {
       active = false;
       events.close();
@@ -406,13 +387,14 @@ export function VideoPage({ api }: { api: Api }) {
           <Tracks title="Subtitle tracks" tracks={info.subtitles} />
         </>
       )}
-      {file && !!subtitles.length && (
+      {file?.status === "ready" && file.id === id && (
         <Section title="Subtitles">
-          {subtitles.map((subtitle) => (
-            <Typography key={subtitle.id} sx={{ overflowWrap: "anywhere" }}>
-              {subtitle.name}
-            </Typography>
-          ))}
+          <Subtitles
+            key={file.id}
+            api={api}
+            videoId={file.id}
+            analyzed={Boolean(info)}
+          />
         </Section>
       )}
       <Dialog

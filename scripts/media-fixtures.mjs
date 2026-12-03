@@ -100,7 +100,7 @@ pgs(1, 0x15, "000000c000001000040002010101010000010101010000");
 pgs(1, 0x80);
 pgs(3, 0x16, "00a0005a10000100000000");
 pgs(3, 0x80);
-writeFileSync(cwd + "bitmap.sup", Buffer.concat(segments));
+writeFileSync(cwd + "bitmap-source.sup", Buffer.concat(segments));
 
 ffmpeg(
   "-i",
@@ -112,8 +112,10 @@ ffmpeg(
   "-i",
   "sinhala.srt",
   "-fix_sub_duration",
+  "-itsoffset",
+  "1",
   "-i",
-  "bitmap.sup",
+  "bitmap-source.sup",
   "-f",
   "ffmetadata",
   "-i",
@@ -302,8 +304,10 @@ ffmpeg(
 ffmpeg(
   "-i",
   "dual-audio.mkv",
+  "-itsoffset",
+  "1",
   "-i",
-  "bitmap.sup",
+  "bitmap-source.sup",
   "-map",
   "0:v:0",
   "-map",
@@ -316,9 +320,87 @@ ffmpeg(
   "language=eng",
   "pgs.mkv",
 );
+ffmpeg(
+  "-i",
+  "pgs.mkv",
+  "-map",
+  "0:s:1",
+  "-c",
+  "copy",
+  "-f",
+  "sup",
+  "bitmap.sup",
+);
 const mp4 = readFileSync(cwd + "stereo.mp4");
 writeFileSync(
   cwd + "truncated.mp4",
   mp4.subarray(0, Math.floor(mp4.length * 0.8)),
 );
 writeFileSync(cwd + "non-media.mkv", "This is a text file.\n");
+
+// A DVD program stream provides the VobSub .sub sectors. The index supplies
+// the decoder palette and the byte position of the first subtitle packet.
+ffmpeg(
+  "-i",
+  "dual-audio.mkv",
+  "-map",
+  "0:s:1",
+  "-c",
+  "copy",
+  "-f",
+  "dvd",
+  "bitmap.sub",
+);
+const dvd = readFileSync(cwd + "bitmap.sub");
+const packet = dvd.indexOf(Buffer.from("000001bd", "hex"));
+if (packet < 0) throw new Error("Missing DVD subtitle packet");
+const sector = Math.floor(packet / 2048) * 2048;
+writeFileSync(
+  cwd + "bitmap.idx",
+  `# VobSub index file, v7 (do not modify this line!)
+size: 160x90
+palette: 000000, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff, ffffff
+id: en, index: 0
+timestamp: 00:00:01:000, filepos: ${sector.toString(16).padStart(9, "0")}
+`,
+);
+
+const sinhala = readFileSync(cwd + "sinhala.srt", "utf8");
+const plain = "1\n00:00:01,000 --> 00:00:03,000\nCafé déjà vu\n";
+const ass = `[Script Info]
+ScriptType: v4.00+
+PlayResX: 160
+PlayResY: 90
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Sans Sinhala,12,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,1,1,2,0,0,0,1
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,{\\pos(50,20)}Hello
+`;
+const ttml =
+  '<tt xmlns="http://www.w3.org/ns/ttml"><body><div><p begin="1s" end="3s">Hello</p></div></body></tt>';
+for (const [name, content] of Object.entries({
+  "sinhala-bom.srt": "\ufeff" + sinhala,
+  "sinhala-utf16.srt": Buffer.from("\ufeff" + sinhala, "utf16le"),
+  "windows.srt": Buffer.from(plain, "latin1"),
+  "caption.vtt":
+    "WEBVTT\n\n00:00:01.000 --> 00:00:03.000 align:center\nHello\n",
+  "sign.ass": ass,
+  "caption.ssa": ass
+    .replace("v4.00+", "v4.00")
+    .replace("[V4+ Styles]", "[V4 Styles]")
+    .replace("Layer, Start", "Marked, Start")
+    .replace("Dialogue: 0,", "Dialogue: Marked=0,"),
+  "microdvd.sub": "{24}{72}Hello\n",
+  "subviewer.sub":
+    "[INFORMATION]\n[SUBTITLE]\n00:00:01.00,00:00:03.00\nHello\n",
+  "caption.sbv": "0:00:01.000,0:00:03.000\nHello\n",
+  "caption.smi":
+    "<SAMI><BODY><SYNC Start=1000><P>Hello<SYNC Start=3000><P>&nbsp;</BODY></SAMI>",
+  "caption.ttml": ttml,
+  "caption.dfxp": ttml,
+  "broken.srt": plain + "\n2\nbroken\n\n3\ninvalid\n\n4\nmissing\n",
+  "empty.srt": "",
+}))
+  writeFileSync(cwd + name, content);

@@ -115,3 +115,4 @@ export interface VideoDetails {
   analysisState: "pending" | "ready" | "failed" | "cancelled";
   analysisError: string | null;
 }
+export * from "./subtitles.js";

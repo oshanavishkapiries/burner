@@ -2,7 +2,8 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { extname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import type { Health } from "@barner/shared";
 
 const execute = promisify(execFile);
@@ -101,7 +102,14 @@ export async function checkHealth(data = tmpdir()): Promise<Health> {
   };
 }
 
-export async function subtitleFonts(): Promise<string[]> {
+export async function subtitleFonts(
+  userFonts = "/data/fonts",
+): Promise<string[]> {
+  const directories = [
+    "/usr/share/fonts/barner",
+    fileURLToPath(new URL("../../../fonts/", import.meta.url)),
+    userFonts,
+  ];
   const { stdout } = await execute(
     "fc-list",
     ["--format", "%{file}\t%{family}\n"],
@@ -112,9 +120,11 @@ export async function subtitleFonts(): Promise<string[]> {
     const [file, families] = row.split("\t");
     if (
       !families ||
-      !/^\/(?:usr\/share\/fonts\/barner|data\/fonts)\/.+\.(?:ttf|otf)$/i.test(
-        file,
-      )
+      ![".ttf", ".otf"].includes(extname(file).toLowerCase()) ||
+      !directories.some((dir) => {
+        const path = relative(dir, file);
+        return path && path !== ".." && !path.startsWith("../");
+      })
     )
       continue;
     for (const name of families.split(",")) names.add(name.trim());

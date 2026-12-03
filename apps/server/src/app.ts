@@ -18,6 +18,7 @@ import { Aria2 } from "./ingest/aria2.js";
 import { registerLink } from "./ingest/link.js";
 import { registerTorrent } from "./ingest/torrent.js";
 import { registerUploads } from "./ingest/uploads.js";
+import { registerAnalysis, registerVideoRoutes } from "./media/routes.js";
 import type { Config } from "./config.js";
 
 class RequestLogging extends LogController {
@@ -76,9 +77,11 @@ export async function createApp(
   await registerUploads(app, jobs, storage);
   jobs.recover();
   await storage.startup();
+  registerAnalysis(jobs, storage);
   await jobs.sweep();
   const describeFile = registerStorageRoutes(app, storage, config.PUBLIC_URL);
   registerJobRoutes(app, jobs, storage, describeFile);
+  registerVideoRoutes(app, jobs, storage, describeFile);
   jobs.start();
   registerDownloads(app, storage, now);
   let sweeping: Promise<void> | undefined;

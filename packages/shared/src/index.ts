@@ -105,3 +105,13 @@ export interface JobSummary {
   videoFileId: string | null;
   outputs: LibraryFile[];
 }
+
+export { mediaInfoSchema, type MediaInfo } from "./media.js";
+
+export interface VideoDetails {
+  file: LibraryFile;
+  mediaInfo: import("./media.js").MediaInfo | null;
+  damagedTail: boolean;
+  analysisState: "pending" | "ready" | "failed" | "cancelled";
+  analysisError: string | null;
+}

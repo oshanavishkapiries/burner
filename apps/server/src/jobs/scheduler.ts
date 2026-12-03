@@ -39,7 +39,7 @@ export interface JobHandler<P = unknown> {
   resumable: boolean;
   waitForStorage?: boolean;
   estimateReservation(params: P, context: EstimateContext): Promise<number>;
-  run(params: P, context: JobContext): Promise<{ outputs: string[] }>;
+  run(params: P, context: JobContext): Promise<{ outputs: string[]; commit?: () => void }>;
 }
 
 const priority: JobKind[] = [
@@ -74,7 +74,7 @@ export class JobScheduler {
     private readonly onError: (error: unknown) => void = console.error,
   ) {
     this.detach = [
-      storage.registerFileUse((id) => jobs.usingFile(id)),
+      storage.registerFileUse((id, exceptJobId) => jobs.usingFile(id, exceptJobId)),
       storage.registerActiveJob(
         (id) => this.executions.has(id) || this.keepWorkspace(jobs.get(id)),
       ),
@@ -272,8 +272,8 @@ export class JobScheduler {
           return;
         }
         progressEvent = undefined;
-        lastProgressEvent = performance.now();
         this.storage.events.emit("change", "job.updated", id);
+        lastProgressEvent = performance.now();
       };
       emitProgress();
       await mkdir(workDir, { recursive: true });
@@ -355,6 +355,7 @@ export class JobScheduler {
             }
             this.jobs.create(next.input, undefined, next.id);
           }
+          result.commit?.();
           this.jobs.transition(id, "completed", { outputs: result.outputs });
         },
       );

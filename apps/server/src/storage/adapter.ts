@@ -27,7 +27,7 @@ export class LocalAdapter implements StorageAdapter {
     readonly id = "local",
   ) {}
 
-  private path(key: string) {
+  path(key: string) {
     if (
       key
         .split("/")

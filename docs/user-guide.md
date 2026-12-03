@@ -169,3 +169,26 @@ immediately. Their output files remain in **Files** and follow normal retention.
   videos and subtitles it finds and skips nested archives. Password-protected
   archives show “This archive is password-protected, which is not supported”.
   To upload a separate subtitle, the upload message directs you to its video's page.
+
+## Understanding the video page
+
+After ingest, Barner analyzes the video automatically. Select **Open** when
+the “is ready” notification appears, select the video name in **Files**, or use
+**Open video** on the job row in **Jobs**. If the page says **Analyzing video**,
+leave it open. It updates as soon as the analysis finishes.
+
+The header shows the filename, size, duration, and resolution. Use **Download**
+to save the source or **Delete** to remove it. **Source** shows the container,
+codec, frame rate, aspect ratios, bit depth, SDR or HDR format, and other video
+properties. **Interlaced (will be deinterlaced)** describes how Barner will
+handle an interlaced source during a burn.
+
+**Audio tracks** lists the languages, codecs, channel counts, and layouts.
+**Subtitle tracks** shows embedded subtitles with **Text** or **Image** labels.
+**Default** and **Forced** show the original track flags. Separate subtitle files
+associated with the video appear under **Subtitles**.
+
+“The end of this file looks damaged or incomplete. A burn may stop early.” means
+Barner kept the source after the end failed a decode check. If Barner cannot open
+the file, find a video stream, or determine the duration, it removes the source
+and records “This file is not a playable video” in **Jobs**.

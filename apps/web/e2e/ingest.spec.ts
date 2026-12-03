@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { mkdtemp, open, rm } from "node:fs/promises";
+import { mkdtemp, open, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -19,12 +19,14 @@ async function login(page: Page) {
 
 test("dropping two files creates two transfer jobs", async ({ page }) => {
   await login(page);
-  const items = await page.evaluateHandle(() => {
+  const fixture = await readFile(new URL("../../../fixtures/generated/stereo.mp4", import.meta.url));
+  const items = await page.evaluateHandle((bytes) => {
     const data = new DataTransfer();
-    data.items.add(new File(["fixture 1"], "drop-one.mkv"));
-    data.items.add(new File(["fixture 2"], "drop-two.mp4"));
+    const media = Uint8Array.from(bytes);
+    data.items.add(new File([media], "drop-one.mkv"));
+    data.items.add(new File([media], "drop-two.mp4"));
     return data;
-  });
+  }, [...fixture]);
   await page.getByRole("textbox", { name: "Video or link" }).dispatchEvent("drop", { dataTransfer: items });
   const recent = page.getByRole("list", { name: "Recent jobs" });
   await expect(recent.getByRole("link", { name: "drop-one.mkv" }).first()).toBeVisible();
@@ -44,8 +46,13 @@ test("resumes a throttled upload after reload at the confirmed offset", async ({
   test.setTimeout(120_000);
   await login(page);
   const directory = await mkdtemp(join(tmpdir(), "barner-e2e-ingest-"));
-  const path = join(directory, "resume-fixture.mkv");
+  const path = join(directory, "resume-fixture.mp4");
+  const media = await readFile(new URL("../../../fixtures/generated/stereo.mp4", import.meta.url));
+  const padding = Buffer.alloc(8);
+  padding.writeUInt32BE(55_000_000 - media.length);
+  padding.write("free", 4);
   const file = await open(path, "w");
+  await file.writev([media, padding]);
   await file.truncate(55_000_000);
   await file.close();
   const cdp = await page.context().newCDPSession(page);
@@ -66,9 +73,9 @@ test("resumes a throttled upload after reload at the confirmed offset", async ({
     const picker = page.getByLabel("Choose upload files");
     await picker.setInputFiles(path);
     await expect.poll(() => secondChunk, { timeout: 60_000 }).toBe(true);
-    await expect(page.getByRole("progressbar", { name: "Progress for resume-fixture.mkv" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Progress for resume-fixture.mp4" })).toBeVisible();
     await page.getByRole("link", { name: "Jobs", exact: true }).click();
-    await expect(page.getByRole("progressbar", { name: "Progress for resume-fixture.mkv" })).toBeVisible();
+    await expect(page.getByRole("progressbar", { name: "Progress for resume-fixture.mp4" })).toBeVisible();
     await screenshot(page, "jobs");
     await page.getByRole("link", { name: "Home", exact: true }).click();
     await page.reload();
@@ -80,10 +87,10 @@ test("resumes a throttled upload after reload at the confirmed offset", async ({
     await resumed;
     await expect.poll(async () => {
       const response = await page.request.get("/api/files");
-      return (await response.json()).filter((entry: { name: string }) => entry.name === "resume-fixture.mkv").length;
+      return (await response.json()).filter((entry: { name: string }) => entry.name === "resume-fixture.mp4").length;
     }).toBe(1);
     const files = await (await page.request.get("/api/files")).json() as { id: string; name: string }[];
-    const video = files.find((entry) => entry.name === "resume-fixture.mkv")!;
+    const video = files.find((entry) => entry.name === "resume-fixture.mp4")!;
     await page.goto("/videos/" + video.id);
     await expect(page.getByRole("heading", { name: video.name })).toBeVisible();
     await screenshot(page, "video");

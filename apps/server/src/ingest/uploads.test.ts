@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
@@ -44,20 +44,25 @@ async function fixture() {
   return { app, storage, create, headers, advance: (ms: number) => { time += ms; } };
 }
 
-it("streams a completed upload into the library and queues analysis", async () => {
+it("streams a completed upload into the library and runs analysis", async () => {
   const { app, storage, create, headers } = await fixture();
-  const start = await create(4);
+  const data = await readFile(new URL("../../../../fixtures/generated/stereo.mp4", import.meta.url));
+  const start = await create(data.length);
   expect(start.statusCode).toBe(201);
-  expect(storage.usage().reserved).toBe(4);
+  expect(storage.usage().reserved).toBe(data.length);
   const completed = await app.inject({
     method: "PATCH", url: start.headers.location as string,
     headers: { ...headers, "upload-offset": "0", "content-type": "application/offset+octet-stream" },
-    payload: "data",
+    payload: data,
   });
   expect(completed.statusCode, completed.body).toBe(204);
-  await vi.waitFor(() => expect(storage.list()[0]?.name).toBe("movie.mkv"));
-  const jobs = await app.inject({ url: "/api/jobs?section=queued", headers });
-  expect(jobs.json()).toEqual([expect.objectContaining({ kind: "analyse" })]);
+  await vi.waitFor(async () => {
+    const jobs = await app.inject({ url: "/api/jobs?section=history", headers });
+    expect(jobs.json()).toContainEqual(expect.objectContaining({
+      kind: "analyse", state: "completed", inputFileIds: [storage.list()[0]?.id],
+    }));
+  }, { timeout: 10_000 });
+  expect(storage.list()[0]?.name).toBe("movie.mkv");
   expect(storage.usage().reserved).toBe(0);
 });
 

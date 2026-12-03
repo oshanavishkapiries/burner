@@ -158,10 +158,12 @@ it("protects every jobs route and supports lists, get, details, cancel, retry an
   await vi.waitFor(() =>
     expect(scheduler.jobs.get(retry.json().id)?.state).toBe("failed"),
   );
+  const ongoing = scheduler.enqueue({
+    kind: "burn", title: "Ongoing burn", params: { behavior: "hold" },
+  });
+  await vi.waitFor(() => expect(scheduler.jobs.get(ongoing.id)?.state).toBe("running"));
   const retained = scheduler.enqueue({
-    kind: "analyse",
-    title: "Pending analysis",
-    params: {},
+    kind: "burn", title: "Next burn", params: { behavior: "hold" },
   });
   expect(
     (

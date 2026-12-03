@@ -71,6 +71,7 @@ it("applies migrations once, enables WAL and foreign keys, and reopens existing 
     { version: 3 },
     { version: 4 },
     { version: 5 },
+    { version: 6 },
   ]);
   expect(second.prepare("SELECT ip FROM login_failures").get()).toEqual({
     ip: "test",

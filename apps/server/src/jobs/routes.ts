@@ -28,7 +28,7 @@ export function registerJobRoutes(
       return file ? [describeFile(file, request)] : [];
     });
     const videoFileId =
-      job.state === "completed"
+      (job.state === "completed" || job.kind === "analyse")
         ? [
             ...outputs.map((file) => file.id),
             ...job.inputFileIds,

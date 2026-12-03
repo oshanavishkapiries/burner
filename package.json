@@ -11,7 +11,8 @@
     "build": "npm run build --workspace @barner/shared && npm run build --workspace @barner/server && npm run build --workspace @barner/web",
     "test": "vitest run",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "fixtures": "node scripts/media-fixtures.mjs"
   },
   "devDependencies": {
     "typescript": "^5.9",

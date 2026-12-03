@@ -113,14 +113,15 @@ export class JobRepository {
     return new Map(rows.map(({ id, position }) => [id, position]));
   }
 
-  usingFile(id: string) {
+  usingFile(id: string, exceptJobId?: string) {
     return (
       this.db
         .prepare(
           `SELECT jobs.id FROM jobs, json_each(input_file_ids_json)
-      WHERE state IN ('queued', 'waiting', 'running') AND value = ? LIMIT 1`,
+      WHERE state IN ('queued', 'waiting', 'running') AND value = ?
+        AND jobs.id IS NOT ? LIMIT 1`,
         )
-        .get(id) as { id: string } | undefined
+        .get(id, exceptJobId ?? null) as { id: string } | undefined
     )?.id;
   }
 

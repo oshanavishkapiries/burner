@@ -96,7 +96,7 @@ export class Storage {
   readonly links: DownloadLinks;
   private readonly local: LocalAdapter;
   private readonly adapters = new Map<string, StorageAdapter>();
-  private readonly fileUse = new Set<(fileId: string) => string | undefined>();
+  private readonly fileUse = new Set<(fileId: string, exceptJobId?: string) => string | undefined>();
   private readonly activeJobs = new Set<(jobId: string) => boolean>();
   private readonly removing = new Set<string>();
   private readonly now: () => number;
@@ -443,7 +443,12 @@ export class Storage {
     }
   }
 
-  registerFileUse(predicate: (fileId: string) => string | undefined) {
+  localPath(file: FileRow) {
+    if (file.adapter !== this.local.id) throw new Error("The file is not stored locally");
+    return this.local.path(file.key);
+  }
+
+  registerFileUse(predicate: (fileId: string, exceptJobId?: string) => string | undefined) {
     this.fileUse.add(predicate);
     return () => this.fileUse.delete(predicate);
   }
@@ -453,10 +458,10 @@ export class Storage {
     return () => this.activeJobs.delete(predicate);
   }
 
-  private usingJob(id: string) {
+  private usingJob(id: string, exceptJobId?: string) {
     for (const predicate of this.fileUse) {
-      const job = predicate(id);
-      if (job) return job;
+      const job = predicate(id, exceptJobId);
+      if (job && job !== exceptJobId) return job;
     }
   }
 
@@ -481,7 +486,7 @@ export class Storage {
     }
   }
 
-  async delete(ids: string[]) {
+  async delete(ids: string[], exceptJobId?: string) {
     const files = [...new Set(ids)]
       .map((id) => this.get(id))
       .filter(
@@ -489,7 +494,7 @@ export class Storage {
           file !== undefined && !this.removing.has(file.id),
       );
     for (const file of files) {
-      const jobId = this.usingJob(file.id);
+      const jobId = this.usingJob(file.id, exceptJobId);
       if (jobId) throw new FileInUse(jobId);
     }
     for (const file of files) this.removing.add(file.id);

@@ -36,7 +36,7 @@ import {
   Typography,
   useMediaQuery,
 } from "@mui/material";
-import type { Health } from "@barner/shared";
+import type { Health, JobSummary } from "@barner/shared";
 import { FilesPage, type Api } from "./pages/files/FilesPage.js";
 import { JobsPage, RecentJobs } from "./pages/jobs/JobsPage.js";
 import { TorrentSelection } from "./pages/ingest/TorrentSelection.js";
@@ -91,6 +91,46 @@ const destinations = [
   ["Jobs", "/jobs"],
   ["Files", "/files"],
 ];
+function VideoReadyNotice({ api }: { api: Api }) {
+  const [queue, setQueue] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    let active = true;
+    const source = new EventSource("/api/events");
+    source.addEventListener("job.finished", async (event: MessageEvent<string>) => {
+      const { id } = JSON.parse(event.data) as { id?: string };
+      if (!id) return;
+      try {
+        const response = await api("/api/jobs/" + encodeURIComponent(id));
+        if (!response.ok || !active) return;
+        const job = await response.json() as JobSummary;
+        const videoId = job.videoFileId;
+        if (active && job.kind === "analyse" && job.state === "completed" && videoId)
+          setQueue((items) => [...items, { id: videoId, name: job.title }]);
+      } catch {
+        // A missed notification does not affect the video or its job history.
+      }
+    });
+    return () => {
+      active = false;
+      source.close();
+    };
+  }, [api]);
+  const next = queue[0];
+  const dismiss = () => setQueue((items) => items.slice(1));
+  return next && (
+    <Snackbar
+      key={next.id}
+      open
+      message={next.name + " is ready"}
+      autoHideDuration={9000}
+      anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+      onClose={(_event, reason) => { if (reason !== "clickaway") dismiss(); }}
+      action={<Button component={Link} to={"/videos/" + next.id} color="inherit"
+        onClick={dismiss}>Open</Button>}
+    />
+  );
+}
+
 function App() {
   const dark = useMediaQuery("(prefers-color-scheme: dark)", { noSsr: true });
   const theme = useMemo(() => barnerTheme(dark), [dark]);
@@ -298,6 +338,7 @@ function App() {
           />
         </Routes>
       )}
+      {authenticated && <VideoReadyNotice api={api} />}
       <Snackbar
         open={Boolean(error)}
         message={error}

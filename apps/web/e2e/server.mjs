@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { JobError } from "../../server/dist/jobs/process.js";
 import { Readable } from "node:stream";
@@ -123,6 +123,19 @@ app.post("/api/test/jobs", async (request, reply) => {
       inputFileIds: [active.id],
     }),
   );
+});
+app.post("/api/test/videos", async (_request, reply) => {
+  const name = "truncated.mp4";
+  const bytes = await readFile(new URL("../../../fixtures/generated/" + name, import.meta.url));
+  const file = await storage.store({ name, mime: "video/mp4", kind: "video" }, Readable.from([bytes]), bytes.length);
+  return reply.code(201).send({ id: file.id });
+});
+app.post("/api/test/videos/:id/analyse", async (request, reply) => {
+  const file = storage.get(request.params.id);
+  if (!file) return reply.code(404).send();
+  return reply.code(201).send(jobs.enqueue({
+    kind: "analyse", title: file.name, params: { fileId: file.id }, inputFileIds: [file.id],
+  }));
 });
 await app.listen({ host: "127.0.0.1", port: 18435 });
 for (const signal of ["SIGINT", "SIGTERM"])

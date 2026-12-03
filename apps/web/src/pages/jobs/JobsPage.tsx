@@ -246,6 +246,17 @@ function JobRow({
           </Typography>
         )}
       </Stack>
+      {!compact && job.videoFileId && (
+        <IconButton
+          component={Link}
+          to={`/videos/${job.videoFileId}`}
+          aria-label="Open video"
+          title="Open video"
+          sx={{ flexShrink: 0 }}
+        >
+          <span className="material-symbols-rounded" aria-hidden="true">movie</span>
+        </IconButton>
+      )}
       {action}
     </ListItem>
   );

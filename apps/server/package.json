@@ -10,6 +10,8 @@
     "@barner/shared": "*",
     "@fastify/cookie": "^11",
     "@fastify/static": "^11.0.0",
+    "@tus/file-store": "^2.1.2",
+    "@tus/server": "^2.4.7",
     "better-sqlite3": "^12",
     "fastify": "^5"
   },

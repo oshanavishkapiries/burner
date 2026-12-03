@@ -39,6 +39,8 @@ import {
 import type { Health } from "@barner/shared";
 import { FilesPage, type Api } from "./pages/files/FilesPage.js";
 import { JobsPage, RecentJobs } from "./pages/jobs/JobsPage.js";
+import { TorrentSelection } from "./pages/ingest/TorrentSelection.js";
+import { uploadFile } from "./pages/ingest/uploads.js";
 import { VideoPage } from "./pages/files/VideoPage.js";
 import { barnerTheme } from "./theme/theme.js";
 
@@ -426,6 +428,49 @@ function Login({
 
 function Home({ api }: { api: Api }) {
   const [input, setInput] = useState("");
+  const [error, setError] = useState("");
+  const uploadPicker = useRef<HTMLInputElement>(null);
+  const torrentPicker = useRef<HTMLInputElement>(null);
+  async function ingest(path: string, payload: object) {
+    setError("");
+    try {
+      const response = await api(path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) throw new Error((await response.json() as { message?: string }).message);
+      setInput("");
+    } catch (failure) {
+      setError(failure instanceof Error && failure.message ? failure.message : "Could not start the transfer");
+    }
+  }
+  async function torrent(file: File) {
+    if (file.size > 1_000_000) {
+      setError("Torrent files must be 1 MB or smaller");
+      return;
+    }
+    const reader = new FileReader();
+    reader.addEventListener("load", () => {
+      const encoded = String(reader.result).split(",")[1];
+      if (encoded) void ingest("/api/ingest/torrent", { name: file.name, torrent: encoded });
+    });
+    reader.addEventListener("error", () => setError("Could not read the torrent file"));
+    reader.readAsDataURL(file);
+  }
+  function files(items: FileList, torrentOnly = false) {
+    setError("");
+    for (const file of Array.from(items)) {
+      if (torrentOnly || /\.torrent$/i.test(file.name)) void torrent(file);
+      else void uploadFile(file, setError);
+    }
+  }
+  function submit(value: string) {
+    value = value.trim();
+    if (/^magnet:\?/i.test(value)) void ingest("/api/ingest/torrent", { magnet: value });
+    else if (/^https?:\/\//i.test(value)) void ingest("/api/ingest/link", { url: value });
+    else setError("Paste a video link, a magnet link, or drop a file");
+  }
   return (
     <Stack
       component="main"
@@ -438,13 +483,14 @@ function Home({ api }: { api: Api }) {
         placeholder="Drop a video, paste a link or a magnet"
         value={input}
         onChange={(event) => setInput(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") submit(input);
+        }}
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
-          setInput(
-            event.dataTransfer.files[0]?.name ??
-              event.dataTransfer.getData("text/plain"),
-          );
+          if (event.dataTransfer.files.length) files(event.dataTransfer.files);
+          else setInput(event.dataTransfer.getData("text/plain"));
         }}
         slotProps={{
           htmlInput: { "aria-label": "Video or link" },
@@ -463,14 +509,26 @@ function Home({ api }: { api: Api }) {
         <Chip
           icon={<Icon>upload_file</Icon>}
           label="Upload file"
+          onClick={() => uploadPicker.current?.click()}
           variant="outlined"
         />
         <Chip
           icon={<Icon>description</Icon>}
           label="Torrent file"
+          onClick={() => torrentPicker.current?.click()}
           variant="outlined"
         />
       </Stack>
+      <input hidden ref={uploadPicker} type="file" multiple aria-label="Choose upload files" onChange={(event) => {
+        if (event.target.files) files(event.target.files);
+        event.target.value = "";
+      }} />
+      <input hidden ref={torrentPicker} type="file" accept=".torrent" aria-label="Choose torrent file" onChange={(event) => {
+        if (event.target.files) files(event.target.files, true);
+        event.target.value = "";
+      }} />
+      {error && <Alert severity="error" onClose={() => setError("")}>{error}</Alert>}
+      <TorrentSelection api={api} />
       <RecentJobs api={api} />
     </Stack>
   );

@@ -147,3 +147,25 @@ continue from partial data. Other jobs start over.
 
 Finished records are kept for 30 days. **Clear history** removes the records
 immediately. Their output files remain in **Files** and follow normal retention.
+
+## Adding videos
+
+- **Upload from your computer.** Drop one or more files on the Home input or
+  choose **Upload file**. Each file has its own progress row on Home and Jobs.
+  If the connection drops, the upload retries automatically. After a reload, choose
+  the same file in the same browser to resume from the server's confirmed offset.
+  An unfinished upload expires after 24 hours without activity.
+- **Download from a link.** Paste a direct HTTP or HTTPS download URL and press
+  Enter. Share pages return HTML and show “This link opens a web page, not a file.
+  Use the direct download link.” Private network addresses are disabled unless
+  you set `ALLOW_PRIVATE_LINKS=true` in your deployment configuration.
+- **Download a torrent.** Paste a magnet link, drop a `.torrent` file, or choose
+  **Torrent file**. For a pack, check the files you want in **Choose torrent files**
+  and select **Download** when they fit. Barner stops the torrent when the selected
+  files finish and does not seed. Check your VPS provider's BitTorrent policy
+  before using torrents.
+- **Extract an archive.** Upload or download ZIP, RAR, or 7z archives. Keep all
+  parts of a multi-volume RAR together in the torrent selection. Barner stores the
+  videos and subtitles it finds and skips nested archives. Password-protected
+  archives show “This archive is password-protected, which is not supported”.
+  To upload a separate subtitle, the upload message directs you to its video's page.

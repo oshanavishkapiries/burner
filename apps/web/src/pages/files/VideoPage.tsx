@@ -7,9 +7,16 @@ import type { Api } from "./FilesPage.js";
 export function VideoPage({ api }: { api: Api }) {
   const { id } = useParams();
   const [file, setFile] = useState<LibraryFile | null>();
+  const [subtitles, setSubtitles] = useState<LibraryFile[]>([]);
   useEffect(() => {
     let active = true;
     setFile(undefined);
+    setSubtitles([]);
+    void api("/api/videos/" + encodeURIComponent(id ?? "") + "/subtitles")
+      .then(async (response) => {
+        if (response.ok && active) setSubtitles(await response.json() as LibraryFile[]);
+      })
+      .catch(() => undefined);
     void api("/api/files/" + encodeURIComponent(id ?? ""))
       .then(async (response) => {
         const result = response.ok
@@ -61,6 +68,18 @@ export function VideoPage({ api }: { api: Api }) {
           <Typography color="text.secondary">
             {file.status === "missing" ? "Missing" : formatBytes(file.size)}
           </Typography>
+        </Paper>
+      )}
+      {file && !!subtitles.length && (
+        <Paper
+          component="section"
+          elevation={0}
+          sx={{ p: 2.5, border: 1, borderColor: "divider", borderRadius: "24px" }}
+        >
+          <Typography component="h2" variant="h6">Subtitles</Typography>
+          {subtitles.map((subtitle) => (
+            <Typography key={subtitle.id} sx={{ overflowWrap: "anywhere" }}>{subtitle.name}</Typography>
+          ))}
         </Paper>
       )}
     </Stack>

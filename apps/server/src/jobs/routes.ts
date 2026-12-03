@@ -82,7 +82,7 @@ export function registerJobRoutes(
       reply.header("Cache-Control", "no-store");
       const job = jobs.get(request.params.id);
       return job
-        ? { summary: job.errorSummary, detail: job.errorDetail }
+        ? { summary: job.errorSummary, detail: job.errorDetail ?? job.note }
         : reply.code(404).send({ message: "Job not found" });
     },
   );

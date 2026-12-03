@@ -27,9 +27,10 @@ export type FileInput = {
   name: string;
   mime: string;
   sourceFileId?: string;
+  additionalSourceIds?: string[];
   originJobId?: string;
 };
-type FileRow = Omit<FileInput, "sourceFileId" | "originJobId"> & {
+type FileRow = Omit<FileInput, "sourceFileId" | "originJobId" | "additionalSourceIds"> & {
   id: string;
   adapter: string;
   key: string;
@@ -101,6 +102,7 @@ export class Storage {
   private readonly now: () => number;
   private readonly statfs: (root: string) => { bavail: number; bsize: number };
   readonly jobsPath: string;
+  readonly uploadsPath: string;
 
   constructor(
     private readonly db: Database.Database,
@@ -116,6 +118,7 @@ export class Storage {
     this.now = options.now ?? Date.now;
     this.statfs = options.statfs ?? statfsSync;
     this.jobsPath = join(root, "tmp", "jobs");
+    this.uploadsPath = join(root, "tmp", "uploads");
     mkdirSync(this.jobsPath, { recursive: true });
     this.local = new LocalAdapter(join(root, "files"));
     for (const adapter of [this.local, ...(options.adapters ?? [])]) {
@@ -146,6 +149,14 @@ export class Storage {
       .all() as FileRow[];
   }
 
+  subtitles(videoId: string) {
+    return this.db.prepare(
+      `SELECT ${fileColumns} FROM files WHERE kind = 'subtitle' AND status = 'ready'
+        AND (source_file_id = ? OR id IN (SELECT subtitle_id FROM subtitle_sources WHERE video_id = ?))
+        ORDER BY name COLLATE NOCASE`,
+    ).all(videoId, videoId) as FileRow[];
+  }
+
   private reservations() {
     return this.db
       .prepare("SELECT id, owner_job_id AS ownerJobId, bytes FROM reservations")
@@ -171,6 +182,14 @@ export class Storage {
     const temp = join(this.root, "tmp");
     let used = bytes;
     for (const entry of entries(temp)) {
+      if (entry.name === "uploads") {
+        for (const upload of entries(this.uploadsPath)) {
+          const size = treeSize(join(this.uploadsPath, upload.name));
+          used += size;
+          reserved -= Math.min(size, owners.get(upload.name) ?? 0);
+        }
+        continue;
+      }
       if (entry.name !== "jobs") {
         used += treeSize(join(temp, entry.name));
         continue;
@@ -280,8 +299,8 @@ export class Storage {
   ) {
     this.db
       .prepare(
-        `INSERT INTO files (id, kind, name, size, mime, adapter, key, source_file_id, origin_job_id, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO files (id, kind, name, size, mime, adapter, key, source_file_id, origin_job_id, created_at, analysis_state)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
@@ -294,7 +313,12 @@ export class Storage {
         input.sourceFileId ?? null,
         input.originJobId ?? null,
         this.now(),
+        input.kind === "video" && input.originJobId ? "pending" : null,
       );
+    if (input.additionalSourceIds?.length) {
+      const insert = this.db.prepare("INSERT INTO subtitle_sources VALUES (?, ?)");
+      for (const videoId of input.additionalSourceIds) insert.run(id, videoId);
+    }
     this.links.create(id);
   }
 
@@ -378,7 +402,7 @@ export class Storage {
   releaseJobReservations() {
     this.db
       .prepare(
-        "DELETE FROM reservations WHERE owner_job_id IN (SELECT id FROM jobs)",
+        "DELETE FROM reservations WHERE owner_job_id IN (SELECT id FROM jobs WHERE id NOT IN (SELECT id FROM uploads))",
       )
       .run();
   }

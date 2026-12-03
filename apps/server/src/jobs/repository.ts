@@ -90,13 +90,15 @@ export class JobRepository {
     ).map(decode);
   }
 
-  next(kind: JobKind) {
+  next(kind: JobKind, variant?: string, fallback = false) {
     const row = this.db
       .prepare(
         `SELECT ${columns} FROM jobs
-      WHERE kind = ? AND state IN ('queued', 'waiting') ORDER BY created_at, rowid LIMIT 1`,
+      WHERE kind = ? AND state IN ('queued', 'waiting')
+        AND (? = 1 OR coalesce(json_extract(params_json, '$.variant'), '') = coalesce(?, ''))
+        ORDER BY created_at, rowid LIMIT 1`,
       )
-      .get(kind) as Row | undefined;
+      .get(kind, Number(fallback), variant ?? null) as Row | undefined;
     return row && decode(row);
   }
 
@@ -174,13 +176,13 @@ export class JobRepository {
 
   report(
     id: string,
-    values: { progress?: number; phase?: string; eta?: number; speed?: string },
+    values: { progress?: number; phase?: string; eta?: number; speed?: string; note?: string },
   ) {
     this.db
       .prepare(
         `UPDATE jobs SET progress = coalesce(@progress, progress),
       phase = coalesce(@phase, phase), eta_seconds = coalesce(@eta, eta_seconds),
-      speed = coalesce(@speed, speed) WHERE id = @id AND state = 'running'`,
+      speed = coalesce(@speed, speed), note = coalesce(@note, note) WHERE id = @id AND state = 'running'`,
       )
       .run({
         id,
@@ -190,6 +192,7 @@ export class JobRepository {
         phase: values.phase ?? null,
         eta: Number.isFinite(values.eta) ? Math.max(0, values.eta!) : null,
         speed: values.speed ?? null,
+        note: values.note ?? null,
       });
   }
 

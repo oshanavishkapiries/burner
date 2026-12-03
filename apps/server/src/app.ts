@@ -13,6 +13,11 @@ import { registerStorageRoutes } from "./storage/routes.js";
 import { registerJobRoutes } from "./jobs/routes.js";
 import { JobRepository } from "./jobs/repository.js";
 import { JobScheduler } from "./jobs/scheduler.js";
+import { registerArchive } from "./ingest/archive.js";
+import { Aria2 } from "./ingest/aria2.js";
+import { registerLink } from "./ingest/link.js";
+import { registerTorrent } from "./ingest/torrent.js";
+import { registerUploads } from "./ingest/uploads.js";
 import type { Config } from "./config.js";
 
 class RequestLogging extends LogController {
@@ -64,6 +69,11 @@ export async function createApp(
     (error) => app.log.error(error, "Job scheduler failed"),
   );
   configureJobs?.(jobs);
+  registerArchive(jobs);
+  const aria2 = new Aria2(storage.jobsPath);
+  registerLink(app, jobs, aria2, config.ALLOW_PRIVATE_LINKS);
+  registerTorrent(app, jobs, aria2, storage);
+  await registerUploads(app, jobs, storage);
   jobs.recover();
   await storage.startup();
   await jobs.sweep();
@@ -122,6 +132,7 @@ export async function createApp(
   app.addHook("onClose", async () => {
     clearInterval(sweep);
     await jobs.close();
+    await aria2.close();
     await sweeping;
     db.close();
   });

@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { existsSync, renameSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { mkdir, realpath, rm, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { type JobKind } from "@barner/shared";
@@ -20,6 +20,7 @@ export interface JobContext {
     phase?: string;
     eta?: number;
     speed?: string;
+    note?: string;
   }): void;
   growReservation(bytes: number): Promise<void>;
   registerOutput(
@@ -29,13 +30,14 @@ export interface JobContext {
   enqueue<P>(
     kind: JobKind,
     params: P,
-    options?: { title?: string; inputFileIds?: string[] },
+    options?: { title?: string; inputFileIds?: string[]; files?: { from: string; to: string }[] },
   ): Promise<string>;
 }
 type EstimateContext = Pick<JobContext, "jobId" | "workDir" | "signal">;
 export interface JobHandler<P = unknown> {
   kind: JobKind;
   resumable: boolean;
+  waitForStorage?: boolean;
   estimateReservation(params: P, context: EstimateContext): Promise<number>;
   run(params: P, context: JobContext): Promise<{ outputs: string[] }>;
 }
@@ -54,6 +56,7 @@ type Execution = {
 };
 export class JobScheduler {
   private readonly handlers = new Map<JobKind, JobHandler>();
+  private readonly variants = new Map<string, JobHandler>();
   private readonly executions = new Map<string, Execution>();
   private readonly pumping = new Map<JobKind, Promise<void>>();
   private readonly dirty = new Set<JobKind>();
@@ -84,6 +87,17 @@ export class JobScheduler {
     this.handlers.set(handler.kind, handler);
   }
 
+  registerVariant<P>(variant: string, handler: JobHandler<P>) {
+    if (this.running || this.variants.has(variant))
+      throw new Error("Cannot register job handler");
+    this.variants.set(variant, handler);
+  }
+
+  private handler(job: Job) {
+    const variant = (job.params as { variant?: string } | null)?.variant;
+    return (variant && this.variants.get(variant)) || this.handlers.get(job.kind);
+  }
+
   private workDir(id: string) {
     return join(this.storage.jobsPath, id);
   }
@@ -92,7 +106,7 @@ export class JobScheduler {
     if (!job) return false;
     if (job.state === "running") return true;
     return Boolean(
-      this.handlers.get(job.kind)?.resumable &&
+      this.handler(job)?.resumable &&
       (job.state === "queued" ||
         job.state === "waiting" ||
         (job.state === "failed" && job.finishedAt! > this.jobs.now() - day)),
@@ -103,7 +117,8 @@ export class JobScheduler {
     this.jobs.db
       .transaction(() => {
         for (const job of this.jobs.list("active"))
-          if (job.state === "running") this.jobs.transition(job.id, "queued");
+          if (job.state === "running" && !this.jobs.db.prepare("SELECT 1 FROM uploads WHERE id = ?").get(job.id))
+            this.jobs.transition(job.id, "queued");
         this.storage.releaseJobReservations();
       })
       .immediate();
@@ -153,14 +168,13 @@ export class JobScheduler {
   private wake() {
     if (!this.running || this.closed) return;
     for (const kind of priority) {
-      const handler = this.handlers.get(kind);
-      if (!handler) continue;
+      if (!this.handlers.has(kind) && ![...this.variants.values()].some((handler) => handler.kind === kind)) continue;
       this.dirty.add(kind);
       if (this.pumping.has(kind)) continue;
       const pump = Promise.resolve()
         .then(async () => {
           while (!this.closed && this.dirty.delete(kind))
-            await this.fill(handler);
+            await this.fill(kind);
         })
         .catch(this.onError)
         .finally(() => {
@@ -171,15 +185,21 @@ export class JobScheduler {
     }
   }
 
-  private async fill(handler: JobHandler) {
-    const { kind } = handler;
+  private async fill(kind: JobKind) {
     while (
       !this.closed &&
       [...this.executions.values()].filter((run) => run.kind === kind).length <
         this.limits[kind]
     ) {
-      const job = this.jobs.next(kind);
+      const candidates = [...this.variants]
+        .filter(([, handler]) => handler.kind === kind)
+        .map(([variant]) => this.jobs.next(kind, variant));
+      if (this.handlers.has(kind)) candidates.push(this.jobs.next(kind, undefined, this.variants.size === 0));
+      const job = candidates.filter((item): item is Job => Boolean(item))
+        .sort((a, b) => a.createdAt - b.createdAt)[0];
       if (!job || this.executions.has(job.id)) return;
+      const handler = this.handler(job);
+      if (!handler) return;
       const controller = new AbortController();
       let started!: (result: boolean) => void;
       const admitted = new Promise<boolean>((resolve) => {
@@ -222,7 +242,8 @@ export class JobScheduler {
       string,
       { id: string; path: string; input: FileInput }
     >();
-    const followUps: { id: string; input: JobInput }[] = [];
+    const followUps: { id: string; input: JobInput; files: { from: string; to: string }[] }[] = [];
+    const moved: { from: string; to: string }[] = [];
     let terminal: Job | undefined;
     try {
       const estimate = await handler.estimateReservation(job.params, base);
@@ -231,6 +252,7 @@ export class JobScheduler {
         reservation = this.storage.reserve(estimate, id, handler.resumable);
       } catch (error) {
         if (!(error instanceof InsufficientStorage)) throw error;
+        if (handler.waitForStorage === false) throw new JobError(error.message, error.message);
         if (job.state !== "waiting")
           this.jobs.transition(id, "waiting", { waitReason: error.message });
         else if (job.waitReason !== error.message)
@@ -298,6 +320,7 @@ export class JobScheduler {
           const nextId = randomUUID();
           followUps.push({
             id: nextId,
+            files: options?.files ?? [],
             input: {
               kind,
               title: options?.title ?? job.title,
@@ -319,8 +342,19 @@ export class JobScheduler {
         reservationId,
         signal,
         () => {
-          for (const next of followUps)
+          for (const next of followUps) {
+            for (const file of next.files) {
+              const from = resolve(workDir, file.from);
+              const directory = this.workDir(next.id);
+              const to = resolve(directory, file.to);
+              if (!from.startsWith(workDir + sep) || !to.startsWith(directory + sep) || existsSync(to))
+                throw new Error("Invalid follow-up workspace file");
+              mkdirSync(resolve(to, ".."), { recursive: true });
+              renameSync(from, to);
+              moved.push({ from, to });
+            }
             this.jobs.create(next.input, undefined, next.id);
+          }
           this.jobs.transition(id, "completed", { outputs: result.outputs });
         },
       );
@@ -328,6 +362,7 @@ export class JobScheduler {
       for (const next of followUps)
         this.storage.events.emit("change", "job.created", next.id);
     } catch (error) {
+      for (const { from, to } of moved.reverse()) renameSync(to, from);
       if (signal.aborted && this.closed) {
         if (!handler.resumable) await this.removeWorkspace(id);
         if (this.jobs.get(id)?.state === "running")
@@ -376,7 +411,7 @@ export class JobScheduler {
 
   retry(id: string) {
     const job = this.jobs.get(id);
-    if (!job || (job.state !== "failed" && job.state !== "cancelled")) return;
+    if (!job || (job.params as { variant?: string } | null)?.variant === "upload-pending" || (job.state !== "failed" && job.state !== "cancelled")) return;
     const nextId = randomUUID();
     const from = this.workDir(id);
     const to = this.workDir(nextId);

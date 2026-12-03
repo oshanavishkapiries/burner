@@ -59,6 +59,13 @@ export function registerStorageRoutes(
     },
   );
 
+  app.get<{ Params: { id: string } }>("/api/videos/:id/subtitles", (request, reply) => {
+    const { id } = request.params;
+    if (storage.get(id)?.kind !== "video")
+      return reply.code(404).send({ message: "Video not found" });
+    return storage.subtitles(id).map((file) => describe(file, request));
+  });
+
   app.patch<{ Params: { id: string } }>(
     "/api/files/:id",
     async (request, reply) => {

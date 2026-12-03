@@ -1,0 +1,22 @@
+schema: spec-driven
+
+context: |
+  Barner is a single-user, self-hosted web tool that burns subtitles into long videos
+  (movies, TV episodes; multi-GB, hours long). Product overview: docs/overview.md.
+  Binding architecture decisions: docs/adr/ (read the relevant ADR before planning).
+  Constraints:
+  - Docker-only deployment, one container, one HTTP port; no reverse proxy, no install scripts.
+  - Exactly one user; credentials come from .env; no sign-up/reset/user management.
+  - All configuration via environment variables; there is no settings page.
+  - TypeScript monorepo: Fastify server, React + Vite web app (MUI themed to Material 3), SQLite.
+  - Sinhala text must render correctly everywhere (UI and burned subtitles).
+  - Every write-heavy operation reserves storage first; nothing may fail midway for lack of space.
+  - Keep code minimal: no speculative abstractions beyond those named in the ADRs.
+  - Write all artifacts in English.
+
+rules:
+  proposal:
+    - State what is out of scope for the change.
+  tasks:
+    - Each task group lands its own tests; ffmpeg-dependent tests use tiny generated fixtures.
+    - User-facing behaviour changes update docs/user-guide.md in the same group.

@@ -66,6 +66,23 @@ export class LocalAdapter implements StorageAdapter {
     }
   }
 
+  async restore(key: string, target: string) {
+    const source = this.path(key);
+    try {
+      await stat(target);
+      // A cross-device put copies the file and leaves the original in place.
+      await rm(source, { force: true });
+    } catch (error) {
+      if (!hasCode(error, "ENOENT")) throw error;
+      try {
+        await rename(source, target);
+      } catch (error) {
+        if (!hasCode(error, "ENOENT")) throw error;
+        await rm(source, { force: true });
+      }
+    }
+  }
+
   async openRead(key: string, range?: ByteRange) {
     const handle = await open(this.path(key), "r");
     return handle.createReadStream({ ...range, highWaterMark: 256 * 1024 });

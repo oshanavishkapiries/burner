@@ -119,3 +119,31 @@ download the file without signing in. In **Link settings**, use **Expires at**
 and **Save expiry** to set a deadline, **Clear expiry** to remove it, **Revoke**
 to disable a link, or **Regenerate** to replace the URL. Deleting a file also
 disables its links.
+
+## Jobs
+
+**Jobs** shows running and waiting work under **Active**, upcoming work under
+**Queue**, and finished work under **History**. **Recent jobs** on Home links to
+up to five of the newest jobs.
+
+- **Queued** jobs show their position for that kind of work. Previews have a
+  separate slot and can start while burns are running.
+- **Waiting** means a job needs more storage. The row shows the required and
+  available space. Free space from **Files** and the job starts automatically
+  when enough space and a slot are available.
+- **Running** jobs show live progress, phase, speed when available, and estimated
+  time remaining. Choose **Cancel** to stop a job and remove its temporary data.
+  Confirm with **Cancel job** for a running job.
+- **Completed** jobs show the elapsed time and the size of available outputs.
+  Use **Download**, **Copy link**, or **Open video** from the row menu when available.
+- **Failed** and **Cancelled** jobs can be started again with **Retry**. This creates
+  a new attempt with the same options. A resumable transfer that failed can reuse
+  its partial data for up to 24 hours. Select **Details** and **Copy log** to get
+  the diagnostic output from a failed job.
+
+On restart, queued jobs stay in the queue. Interrupted running jobs return to
+the queue with the note **Interrupted by restart**. Resumable transfers can
+continue from partial data. Other jobs start over.
+
+Finished records are kept for 30 days. **Clear history** removes the records
+immediately. Their output files remain in **Files** and follow normal retention.

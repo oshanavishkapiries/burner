@@ -13,6 +13,8 @@ import { LocalAdapter, copyBetween } from "./adapter.js";
 import { afterEach, expect, it } from "vitest";
 import { openDatabase } from "../db.js";
 import { Storage } from "./service.js";
+import { JobRepository } from "../jobs/repository.js";
+import { JobScheduler } from "../jobs/scheduler.js";
 
 const GiB = 1024 ** 3;
 const day = 86_400_000;
@@ -191,15 +193,27 @@ it("releases a reservation on writer failure, cancellation, and successful conve
 });
 
 it("keeps pinned and referenced files and expires a preview after 24 hours", async () => {
-  const { storage, advance } = setup();
+  const { storage, advance, db } = setup();
   const pinned = await store(storage, "subtitle");
   const used = await store(storage, "video");
   const preview = await store(storage, "preview");
   const output = await store(storage, "output");
   storage.pin(pinned.id, true);
-  const unregister = storage.registerFileUse((id) =>
-    id === used.id ? "running-burn" : undefined,
-  );
+  const jobs = new JobRepository(db);
+  const scheduler = new JobScheduler(jobs, storage, {
+    burn: 1,
+    transfer: 3,
+    extract: 1,
+    analyse: 2,
+    preview: 1,
+  });
+  const active = scheduler.enqueue({
+    kind: "burn",
+    title: "Burn",
+    params: {},
+    inputFileIds: [used.id],
+  });
+  jobs.transition(active.id, "waiting", { waitReason: "Waiting for storage" });
   advance(day);
   await storage.sweep();
   expect(storage.get(preview.id)).toBeUndefined();
@@ -208,9 +222,10 @@ it("keeps pinned and referenced files and expires a preview after 24 hours", asy
   await storage.sweep();
   expect(storage.list().map((file) => file.id)).toEqual([used.id, pinned.id]);
   await expect(storage.delete([pinned.id, used.id])).rejects.toMatchObject({
-    jobId: "running-burn",
+    jobId: active.id,
   });
-  unregister();
+  await scheduler.cancel(active.id);
+  await scheduler.close();
   storage.pin(pinned.id, false);
   await storage.sweep();
   expect(storage.list()).toEqual([]);

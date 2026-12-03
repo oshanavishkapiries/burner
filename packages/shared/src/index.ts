@@ -62,3 +62,46 @@ export function formatBytes(bytes: number) {
   const amount = bytes / 1024 ** unit;
   return `${new Intl.NumberFormat("en", { maximumFractionDigits: 1 }).format(amount)} ${units[unit]}`;
 }
+
+export const jobKinds = [
+  "transfer",
+  "extract",
+  "analyse",
+  "preview",
+  "burn",
+] as const;
+export type JobKind = (typeof jobKinds)[number];
+export type JobState =
+  "queued" | "waiting" | "running" | "completed" | "failed" | "cancelled";
+export const jobSections = ["active", "queued", "history", "recent"] as const;
+export type JobSection = (typeof jobSections)[number];
+export const jobEvents = [
+  "job.created",
+  "job.updated",
+  "job.finished",
+] as const;
+export type JobEvent = (typeof jobEvents)[number];
+
+export interface JobSummary {
+  id: string;
+  kind: JobKind;
+  state: JobState;
+  title: string;
+  inputFileIds: string[];
+  outputFileIds: string[];
+  progress: number;
+  phase: string | null;
+  etaSeconds: number | null;
+  speed: string | null;
+  waitReason: string | null;
+  errorSummary: string | null;
+  attempt: number;
+  parentJobId: string | null;
+  createdAt: number;
+  startedAt: number | null;
+  finishedAt: number | null;
+  note: string | null;
+  queuePosition: number | null;
+  videoFileId: string | null;
+  outputs: LibraryFile[];
+}

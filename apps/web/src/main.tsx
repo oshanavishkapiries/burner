@@ -38,6 +38,7 @@ import {
 } from "@mui/material";
 import type { Health } from "@barner/shared";
 import { FilesPage, type Api } from "./pages/files/FilesPage.js";
+import { JobsPage, RecentJobs } from "./pages/jobs/JobsPage.js";
 import { VideoPage } from "./pages/files/VideoPage.js";
 import { barnerTheme } from "./theme/theme.js";
 
@@ -104,7 +105,7 @@ function App() {
     try {
       const response = await fetch(path, {
         ...init,
-        signal: AbortSignal.timeout(4000),
+        signal: init?.signal ?? AbortSignal.timeout(4000),
       });
       if (outage.current) clearTimeout(outage.current);
       outage.current = null;
@@ -267,17 +268,8 @@ function App() {
             element={
               authenticated ? (
                 <Routes>
-                  <Route index element={<Home />} />
-                  <Route
-                    path="jobs/:id?"
-                    element={
-                      <Empty
-                        title="Jobs"
-                        message="No jobs yet."
-                        icon="pending_actions"
-                      />
-                    }
-                  />
+                  <Route index element={<Home api={api} />} />
+                  <Route path="jobs/:id?" element={<JobsPage api={api} />} />
                   <Route path="files" element={<FilesPage api={api} />} />
                   <Route path="videos/:id" element={<VideoPage api={api} />} />
                   <Route
@@ -432,14 +424,14 @@ function Login({
   );
 }
 
-function Home() {
+function Home({ api }: { api: Api }) {
   const [input, setInput] = useState("");
   return (
     <Stack
       component="main"
       alignItems="center"
       gap={3}
-      sx={{ px: 2, pt: { xs: "16vh", sm: "21vh" } }}
+      sx={{ px: 2, pt: { xs: "10vh", sm: "15vh" }, pb: 4 }}
     >
       <Logo large />
       <TextField
@@ -479,18 +471,17 @@ function Home() {
           variant="outlined"
         />
       </Stack>
+      <RecentJobs api={api} />
     </Stack>
   );
 }
 
 function Empty({
   title,
-  message,
   icon,
   children,
 }: {
   title: string;
-  message?: string;
   icon: string;
   children?: React.ReactNode;
 }) {
@@ -514,7 +505,6 @@ function Empty({
         }}
       >
         <Icon>{icon}</Icon>
-        {message && <Typography color="text.secondary">{message}</Typography>}
         {children}
       </Stack>
     </Stack>

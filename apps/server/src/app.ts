@@ -10,6 +10,9 @@ import { registerAuth } from "./auth.js";
 import { Storage } from "./storage/service.js";
 import { registerDownloads } from "./storage/download.js";
 import { registerStorageRoutes } from "./storage/routes.js";
+import { registerJobRoutes } from "./jobs/routes.js";
+import { JobRepository } from "./jobs/repository.js";
+import { JobScheduler } from "./jobs/scheduler.js";
 import type { Config } from "./config.js";
 
 class RequestLogging extends LogController {
@@ -30,6 +33,7 @@ export async function createApp(
     config.RETENTION_DAYS,
     { now },
   ),
+  configureJobs?: (scheduler: JobScheduler) => void,
 ) {
   const app = Fastify({
     logController: new RequestLogging(),
@@ -44,8 +48,28 @@ export async function createApp(
   });
   await app.register(cookies);
   registerAuth(app, db, config, now);
+  const jobs = new JobScheduler(
+    new JobRepository(db, now),
+    storage,
+    {
+      burn:
+        config.MAX_CONCURRENT_BURNS === "auto"
+          ? 1
+          : config.MAX_CONCURRENT_BURNS,
+      transfer: config.MAX_CONCURRENT_TRANSFERS,
+      extract: 1,
+      analyse: 2,
+      preview: 1,
+    },
+    (error) => app.log.error(error, "Job scheduler failed"),
+  );
+  configureJobs?.(jobs);
+  jobs.recover();
   await storage.startup();
-  registerStorageRoutes(app, storage, config.PUBLIC_URL);
+  await jobs.sweep();
+  const describeFile = registerStorageRoutes(app, storage, config.PUBLIC_URL);
+  registerJobRoutes(app, jobs, storage, describeFile);
+  jobs.start();
   registerDownloads(app, storage, now);
   let sweeping: Promise<void> | undefined;
   const sweep = setInterval(() => {
@@ -97,6 +121,7 @@ export async function createApp(
   }
   app.addHook("onClose", async () => {
     clearInterval(sweep);
+    await jobs.close();
     await sweeping;
     db.close();
   });

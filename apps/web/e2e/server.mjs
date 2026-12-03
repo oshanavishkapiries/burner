@@ -1,6 +1,9 @@
 import { mkdtempSync, rmSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { writeFile } from "node:fs/promises";
+import { setTimeout as delay } from "node:timers/promises";
+import { JobError } from "../../server/dist/jobs/process.js";
 import { Readable } from "node:stream";
 import { createApp } from "../../server/dist/app.js";
 import { loadConfig } from "../../server/dist/config.js";
@@ -50,6 +53,7 @@ await storage.store(
 );
 const missing = await store("subtitle", "missing.srt", "application/x-subrip");
 await storage.adapter(missing.adapter).delete(missing.key);
+let jobs;
 const app = await createApp(
   config,
   db,
@@ -60,7 +64,66 @@ const app = await createApp(
   },
   Date.now,
   storage,
+  (scheduler) => {
+    jobs = scheduler;
+    for (const kind of ["burn", "transfer", "preview"])
+      scheduler.register({
+        kind,
+        resumable: kind === "transfer",
+        async estimateReservation({ behavior }) {
+          return behavior === "wait" ? 9 * GiB : 1024;
+        },
+        async run({ behavior }, ctx) {
+          if (behavior === "fail")
+            throw new JobError(
+              "The video file is damaged or incomplete",
+              "ffmpeg -i episode.mkv\nInvalid data found when processing input",
+            );
+          if (behavior === "complete") {
+            await delay(1100, undefined, { signal: ctx.signal });
+            await writeFile(join(ctx.workDir, "output"), Buffer.alloc(512));
+            return {
+              outputs: [
+                await ctx.registerOutput("output", {
+                  kind: "output",
+                  name: "episode-job.720p.mp4",
+                  mime: "video/mp4",
+                  sourceFileId: active.id,
+                }),
+              ],
+            };
+          }
+          let tick = 0;
+          while (true) {
+            ctx.report({
+              progress: 28 + (tick % 60),
+              phase:
+                kind === "burn"
+                  ? tick < 5
+                    ? "Pass 1 of 2"
+                    : "Pass 2 of 2"
+                  : "Downloading video",
+              eta: 88 - (tick % 60),
+              speed: kind === "burn" ? "1.5×" : "24 MB/s",
+            });
+            tick++;
+            await delay(250, undefined, { signal: ctx.signal });
+          }
+        },
+      });
+  },
 );
+app.post("/api/test/jobs", async (request, reply) => {
+  const { kind, title, behavior } = request.body;
+  return reply.code(201).send(
+    jobs.enqueue({
+      kind,
+      title,
+      params: { behavior },
+      inputFileIds: [active.id],
+    }),
+  );
+});
 await app.listen({ host: "127.0.0.1", port: 18435 });
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => {

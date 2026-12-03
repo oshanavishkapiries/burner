@@ -7,6 +7,7 @@ import {
   pinFileSchema,
   type LibraryFile,
   type LibraryEvent,
+  type JobEvent,
 } from "@barner/shared";
 import { FileInUse, Storage } from "./service.js";
 
@@ -142,7 +143,7 @@ export function registerStorageRoutes(
       // Reconnecting triggers a fresh snapshot in the browser.
       if (!stream.write(message)) stream.destroy();
     }
-    const change = (event: LibraryEvent, id?: string) =>
+    const change = (event: LibraryEvent | JobEvent, id?: string) =>
       write(`event: ${event}\ndata: ${JSON.stringify(id ? { id } : {})}\n\n`);
     const heartbeat = setInterval(() => write(": keep-alive\n\n"), 20_000);
     stream.once("close", () => {
@@ -156,4 +157,5 @@ export function registerStorageRoutes(
   app.addHook("preClose", async () => {
     for (const stream of clients) stream.destroy();
   });
+  return describe;
 }

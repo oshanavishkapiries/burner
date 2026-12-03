@@ -1,14 +1,15 @@
 import { randomUUID } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { lstatSync, mkdirSync, readdirSync, statfsSync } from "node:fs";
-import { rm, stat } from "node:fs/promises";
-import { join } from "node:path";
+import { realpath, rm, stat } from "node:fs/promises";
+import { join, relative } from "node:path";
 import { Readable } from "node:stream";
 import type Database from "better-sqlite3";
 import {
   formatBytes,
   type FileKind,
   type LibraryEvent,
+  type JobEvent,
   type StorageUsage,
 } from "@barner/shared";
 import {
@@ -21,7 +22,7 @@ import { DownloadLinks } from "./links.js";
 
 const day = 86_400_000;
 const margin = 2 * 1024 ** 3;
-type FileInput = {
+export type FileInput = {
   kind: FileKind;
   name: string;
   mime: string;
@@ -89,7 +90,7 @@ function checkBytes(bytes: number) {
 
 export class Storage {
   readonly events = new EventEmitter<{
-    change: [LibraryEvent, string?];
+    change: [LibraryEvent | JobEvent, string?];
   }>().setMaxListeners(0);
   readonly links: DownloadLinks;
   private readonly local: LocalAdapter;
@@ -99,7 +100,7 @@ export class Storage {
   private readonly removing = new Set<string>();
   private readonly now: () => number;
   private readonly statfs: (root: string) => { bavail: number; bsize: number };
-  private readonly jobsPath: string;
+  readonly jobsPath: string;
 
   constructor(
     private readonly db: Database.Database,
@@ -199,12 +200,20 @@ export class Storage {
     if (bytes > available) throw new InsufficientStorage(bytes, available);
   }
 
-  reserve(bytes: number, ownerJobId?: string) {
+  reserve(bytes: number, ownerJobId?: string, creditWorkspace = false) {
     checkBytes(bytes);
     const id = randomUUID();
     this.db
       .transaction(() => {
-        this.checkAvailable(bytes);
+        this.checkAvailable(
+          Math.max(
+            0,
+            bytes -
+              (ownerJobId && creditWorkspace
+                ? treeSize(join(this.jobsPath, ownerJobId))
+                : 0),
+          ),
+        );
         this.db
           .prepare("INSERT INTO reservations VALUES (?, ?, ?, ?)")
           .run(id, ownerJobId ?? null, bytes, this.now());
@@ -252,24 +261,7 @@ export class Storage {
           .get(reservationId) as { bytes: number } | undefined;
         if (!reservation || location.size > reservation.bytes)
           throw new Error("File exceeds its storage reservation");
-        this.db
-          .prepare(
-            `INSERT INTO files (id, kind, name, size, mime, adapter, key, source_file_id, origin_job_id, created_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-          )
-          .run(
-            id,
-            input.kind,
-            input.name.toWellFormed(),
-            location.size,
-            input.mime,
-            location.adapter,
-            location.key,
-            input.sourceFileId ?? null,
-            input.originJobId ?? null,
-            this.now(),
-          );
-        this.links.create(id);
+        this.insertFile(input, location, id);
         this.db
           .prepare("DELETE FROM reservations WHERE id = ?")
           .run(reservationId);
@@ -281,9 +273,32 @@ export class Storage {
     return file;
   }
 
-  async store(input: FileInput, source: StorageSource, bytes: number) {
-    const reservation = this.reserve(bytes, input.originJobId);
-    const id = randomUUID();
+  private insertFile(
+    input: FileInput,
+    location: { adapter: string; key: string; size: number },
+    id: string,
+  ) {
+    this.db
+      .prepare(
+        `INSERT INTO files (id, kind, name, size, mime, adapter, key, source_file_id, origin_job_id, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        id,
+        input.kind,
+        input.name.toWellFormed(),
+        location.size,
+        input.mime,
+        location.adapter,
+        location.key,
+        input.sourceFileId ?? null,
+        input.originJobId ?? null,
+        this.now(),
+      );
+    this.links.create(id);
+  }
+
+  private key(input: FileInput, id: string) {
     const month = new Date(this.now())
       .toISOString()
       .slice(0, 7)
@@ -293,7 +308,85 @@ export class Storage {
       .replace(/[\\/:\u0000-\u001f\u007f]/g, "_")
       .replace(/^\.+/, "");
     const name = Array.from(clean).slice(0, 60).join("") || "file";
-    const key = `${input.kind}/${month}/${id}/${name}`;
+    return `${input.kind}/${month}/${id}/${name}`;
+  }
+
+  async publishJobOutputs(
+    outputs: { id: string; path: string; input: FileInput }[],
+    reservationId: string,
+    signal: AbortSignal,
+    complete: () => void,
+  ) {
+    const staged: {
+      id: string;
+      key: string;
+      size: number;
+      path: string;
+      input: FileInput;
+    }[] = [];
+    const journal = this.db.prepare(
+      "INSERT INTO pending_job_outputs VALUES (?, ?)",
+    );
+    const forget = this.db.prepare(
+      "DELETE FROM pending_job_outputs WHERE key = ?",
+    );
+    const reservation = this.db
+      .prepare("SELECT bytes FROM reservations WHERE id = ?")
+      .get(reservationId) as { bytes: number };
+    const workspaces = await realpath(this.jobsPath);
+    let total = 0;
+    try {
+      for (const { id, path, input } of outputs) {
+        signal.throwIfAborted();
+        const size = (await stat(path)).size;
+        total += size;
+        if (total > reservation.bytes)
+          throw new Error("Outputs exceed the storage reservation");
+        const key = this.key(input, id);
+        journal.run(key, relative(workspaces, path));
+        staged.push({ id, key, size, path, input });
+        await this.local.put(key, { fromPath: path });
+      }
+      signal.throwIfAborted();
+      this.db
+        .transaction(() => {
+          for (const { id, key, size, input } of staged) {
+            this.insertFile(input, { adapter: this.local.id, key, size }, id);
+            forget.run(key);
+          }
+          this.db
+            .prepare("DELETE FROM reservations WHERE id = ?")
+            .run(reservationId);
+          complete();
+        })
+        .immediate();
+    } catch (error) {
+      for (const { key, path } of staged) {
+        await this.local.restore(key, path);
+        forget.run(key);
+      }
+      throw error;
+    }
+    for (const { id } of staged) this.events.emit("change", "file.created", id);
+    this.events.emit("change", "storage.changed");
+  }
+
+  workspaceChanged() {
+    this.events.emit("change", "storage.changed");
+  }
+
+  releaseJobReservations() {
+    this.db
+      .prepare(
+        "DELETE FROM reservations WHERE owner_job_id IN (SELECT id FROM jobs)",
+      )
+      .run();
+  }
+
+  async store(input: FileInput, source: StorageSource, bytes: number) {
+    const reservation = this.reserve(bytes, input.originJobId);
+    const id = randomUUID();
+    const key = this.key(input, id);
     const adapter = this.local.id;
     try {
       let size: number;
@@ -410,18 +503,34 @@ export class Storage {
     }
   }
 
-  async startup() {
-    const active = (id: string) =>
-      [...this.activeJobs].some((predicate) => predicate(id));
+  private hasActiveJob(id: string) {
+    return [...this.activeJobs].some((predicate) => predicate(id));
+  }
+
+  async sweepJobWorkspaces() {
     for (const entry of entries(this.jobsPath)) {
-      if (!active(entry.name))
+      if (!this.hasActiveJob(entry.name)) {
         await rm(join(this.jobsPath, entry.name), {
           recursive: true,
           force: true,
         });
+        this.workspaceChanged();
+      }
     }
+  }
+
+  async startup() {
+    for (const { key, workspacePath } of this.db
+      .prepare(
+        "SELECT key, workspace_path AS workspacePath FROM pending_job_outputs",
+      )
+      .all() as { key: string; workspacePath: string }[]) {
+      await this.local.restore(key, join(this.jobsPath, workspacePath));
+      this.db.prepare("DELETE FROM pending_job_outputs WHERE key = ?").run(key);
+    }
+    await this.sweepJobWorkspaces();
     for (const reservation of this.reservations()) {
-      if (!reservation.ownerJobId || !active(reservation.ownerJobId))
+      if (!reservation.ownerJobId || !this.hasActiveJob(reservation.ownerJobId))
         this.release(reservation.id);
     }
     for (const file of this.list()) {

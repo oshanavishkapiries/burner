@@ -1,0 +1,11 @@
+.git
+.agents
+.aws
+.claude
+.codex
+.env*
+**/node_modules
+**/dist
+**/test-results
+artifacts
+data

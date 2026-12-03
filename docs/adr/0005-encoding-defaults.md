@@ -36,3 +36,9 @@ matters most. VPS machines have no GPU.
   the same size at roughly 3–5× the encode time.
 - 2-pass doubles analysis time but gives predictable file sizes, which the storage
   reservation (ADR 0006) relies on.
+
+## Container implementation
+
+The image uses Debian Bookworm's packaged ffmpeg and ffprobe. The deployment
+check verifies the required subtitle, overlay, zscale and tonemap filters and
+the application checks Sinhala shaping at startup.

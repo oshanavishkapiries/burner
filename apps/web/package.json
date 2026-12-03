@@ -1,0 +1,27 @@
+{
+  "name": "@barner/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "e2e": "playwright test"
+  },
+  "dependencies": {
+    "@emotion/react": "^11",
+    "@emotion/styled": "^11",
+    "@fontsource/noto-sans-sinhala": "^5",
+    "@fontsource/roboto": "^5",
+    "@mui/material": "^7",
+    "react": "^19",
+    "react-dom": "^19",
+    "react-router-dom": "^7"
+  },
+  "devDependencies": {
+    "@material/material-color-utilities": "^0.3",
+    "@playwright/test": "^1.65",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "vite": "^7"
+  }
+}

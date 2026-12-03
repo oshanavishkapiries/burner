@@ -1,0 +1,19 @@
+{
+  "name": "@barner/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc && mkdir -p dist/migrations && cp src/migrations/*.sql dist/migrations/"
+  },
+  "dependencies": {
+    "@barner/shared": "*",
+    "@fastify/cookie": "^11",
+    "@fastify/static": "^11.0.0",
+    "better-sqlite3": "^12",
+    "fastify": "^5"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^7"
+  }
+}

@@ -32,3 +32,9 @@ the frontend and minimal code overall.
 
 - Python (FastAPI) backend — fine, but two languages in one repo.
 - Postgres/Redis — operational overhead with no benefit at this scale.
+
+## Container implementation
+
+The image uses Debian Bookworm's packaged ffmpeg and ffprobe. The deployment
+check verifies the required subtitle, overlay, zscale and tonemap filters and
+the application checks Sinhala shaping at startup.

@@ -5,8 +5,9 @@ an HTTPS link or a torrent/magnet, pick subtitles (any common format, Sinhala-re
 preview a 10-second clip, and run parallel burn jobs at 1080p / 720p / 480p.
 Every file gets a direct download link.
 
-> Status: specification phase. Nothing is implemented yet.
+> The Docker deployment, sign-in, and web shell are available. Media processing is planned in later changes.
 
+- [User guide](docs/user-guide.md) for setup and operation.
 - Product overview: [docs/overview.md](docs/overview.md)
 - Architecture decisions: [docs/adr/](docs/adr/README.md)
 - Specs (OpenSpec): [openspec/changes/](openspec/changes) — implement in the order

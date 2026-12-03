@@ -1,0 +1,12 @@
+services:
+  barner:
+    image: ghcr.io/oshanavishkapiries/barner:latest
+    build: .
+    env_file: .env
+    ports:
+      - "${PORT:-8080}:${PORT:-8080}"
+    volumes:
+      - "${BARNER_DATA:-barner-data}:/data"
+    restart: unless-stopped
+volumes:
+  barner-data:

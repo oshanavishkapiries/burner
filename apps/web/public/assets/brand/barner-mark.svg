@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Barner">
+  <defs>
+    <clipPath id="frame"><rect x="12" y="28" width="168" height="136" rx="30"/></clipPath>
+    <clipPath id="bar1"><rect x="66" y="104" width="60" height="12" rx="6"/></clipPath>
+    <clipPath id="bar2"><rect x="56" y="124" width="80" height="12" rx="6"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <polygon fill="#4285F4" points="0,0 114,0 96,96 0,115.2"/>
+    <polygon fill="#EA4335" points="114,0 192,0 192,76.8 96,96"/>
+    <polygon fill="#FBBC04" points="96,96 192,76.8 192,192 78,192"/>
+    <polygon fill="#34A853" points="0,115.2 96,96 78,192 0,192"/>
+  </g>
+  <g fill="#FFFFFF">
+    <rect x="46" y="48" width="100" height="96" rx="14"/>
+    <rect x="22" y="52" width="12" height="14" rx="4"/>
+    <rect x="22" y="89" width="12" height="14" rx="4"/>
+    <rect x="22" y="126" width="12" height="14" rx="4"/>
+    <rect x="158" y="52" width="12" height="14" rx="4"/>
+    <rect x="158" y="89" width="12" height="14" rx="4"/>
+    <rect x="158" y="126" width="12" height="14" rx="4"/>
+  </g>
+  <g clip-path="url(#bar1)">
+    <rect x="60" y="100" width="40" height="20" fill="#4285F4"/>
+    <polygon fill="#EA4335" points="100,100 132,100 132,120 96,120"/>
+  </g>
+  <g clip-path="url(#bar2)">
+    <rect x="50" y="120" width="48" height="20" fill="#34A853"/>
+    <polygon fill="#FBBC04" points="98,120 142,120 142,140 94,140"/>
+  </g>
+</svg>

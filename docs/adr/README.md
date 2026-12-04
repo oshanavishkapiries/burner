@@ -15,7 +15,8 @@ that were rejected. Status values: `Accepted`, `Superseded by NNNN`, `Deprecated
 | [0008](0008-subtitle-rendering.md) | Subtitle rendering with libass + HarfBuzz, normalise to ASS | Accepted |
 | [0009](0009-tokenised-download-links.md) | Tokenised, login-free download links | Accepted |
 | [0010](0010-resource-auto-tuning.md) | Resource detection and auto-tuning | Accepted |
-| [0011](0011-material-design-system.md) | Google Material 3–style design system | Accepted |
+| [0011](0011-material-design-system.md) | Google Material 3–style design system | Accepted (amended by 0013) |
 | [0012](0012-language-and-documentation.md) | English for code, specs and docs | Accepted |
+| [0013](0013-visual-identity.md) | Visual identity: Google-style colours, brand mark, icons and illustrations | Accepted |
 
 New ADRs: copy the structure of an existing one, take the next number, add it here.

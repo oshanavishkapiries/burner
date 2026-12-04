@@ -2,6 +2,7 @@ import "@fontsource/roboto/400.css";
 import "@fontsource/roboto/500.css";
 import "@fontsource/roboto/700.css";
 import "@fontsource/noto-sans-sinhala/400.css";
+import "@fontsource-variable/google-sans-flex";
 import "./theme/icons.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -43,53 +44,25 @@ import { TorrentSelection } from "./pages/ingest/TorrentSelection.js";
 import { uploadFile } from "./pages/ingest/uploads.js";
 import { VideoPage } from "./pages/files/VideoPage.js";
 import { barnerTheme } from "./theme/theme.js";
+import { Logo } from "./brand/Logo.js";
+import { NotFoundIllustration, SignInIllustration } from "./brand/Illustrations.js";
 
-function Icon({ children }: { children: string }) {
+function Icon({ children, filled }: { children: string; filled?: boolean }) {
   return (
-    <span aria-hidden="true" className="material-symbols-rounded">
+    <span
+      aria-hidden="true"
+      className="material-symbols-rounded"
+      style={filled ? { fontVariationSettings: '"FILL" 1' } : undefined}
+    >
       {children}
     </span>
   );
 }
 
-function Logo({ large = false }: { large?: boolean }) {
-  return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      spacing={large ? 1.5 : 1}
-      color="primary.main"
-    >
-      <Box
-        sx={{
-          display: "flex",
-          p: large ? 1.4 : 0.6,
-          bgcolor: "primary.main",
-          color: "primary.contrastText",
-          borderRadius: large ? "18px" : "9px",
-          "& span": { fontSize: large ? 32 : 20 },
-        }}
-      >
-        <Icon>subtitles</Icon>
-      </Box>
-      <Typography
-        component="span"
-        sx={{
-          fontSize: large ? 48 : 22,
-          fontWeight: 700,
-          letterSpacing: large ? "-2px" : "-0.5px",
-        }}
-      >
-        Barner
-      </Typography>
-    </Stack>
-  );
-}
-
 const destinations = [
-  ["Home", "/"],
-  ["Jobs", "/jobs"],
-  ["Files", "/files"],
+  ["Home", "/", "home"],
+  ["Jobs", "/jobs", "pending_actions"],
+  ["Files", "/files", "folder"],
 ];
 function VideoReadyNotice({ api }: { api: Api }) {
   const [queue, setQueue] = useState<{ id: string; name: string }[]>([]);
@@ -184,19 +157,31 @@ function App() {
       clearInterval(timer);
     };
   }, [api, sessionKnown]);
-  const nav = destinations.map(([name, to]) => (
-    <Button
-      key={to}
-      component={Link}
-      to={to}
-      onClick={() => setDrawer(false)}
-      aria-current={location.pathname === to ? "page" : undefined}
-      variant={location.pathname === to ? "contained" : "text"}
-      disableElevation
-    >
-      {name}
-    </Button>
-  ));
+  const nav = destinations.map(([name, to, icon]) => {
+    const active =
+      to === "/" ? location.pathname === "/" : location.pathname.startsWith(to);
+    return (
+      <Button
+        key={to}
+        component={Link}
+        to={to}
+        onClick={() => setDrawer(false)}
+        aria-current={active ? "page" : undefined}
+        startIcon={<Icon filled={active}>{icon}</Icon>}
+        sx={{
+          px: 2,
+          minHeight: 40,
+          justifyContent: { xs: "flex-start", sm: "center" },
+          color: active ? "secondary.contrastText" : "text.secondary",
+          bgcolor: active ? "secondary.main" : "transparent",
+          "&:hover": { bgcolor: active ? "secondary.main" : "action.hover" },
+          "& .MuiButton-startIcon span": { fontSize: 20 },
+        }}
+      >
+        {name}
+      </Button>
+    );
+  });
   const logout = async () => {
     setAccount(null);
     try {
@@ -216,9 +201,8 @@ function App() {
           position="static"
           color="transparent"
           elevation={0}
-          sx={{ borderBottom: 1, borderColor: "divider" }}
         >
-          <Toolbar sx={{ gap: 1.5 }}>
+          <Toolbar sx={{ gap: 1.5, minHeight: { xs: 64, sm: 68 } }}>
             <IconButton
               aria-label="Open navigation"
               onClick={() => setDrawer(true)}
@@ -229,7 +213,7 @@ function App() {
             <Box
               component={Link}
               to="/"
-              sx={{ textDecoration: "none", mr: { sm: 3 } }}
+              sx={{ textDecoration: "none", mr: { sm: 4 }, borderRadius: 2 }}
             >
               <Logo />
             </Box>
@@ -271,9 +255,12 @@ function App() {
             <Stack
               component="nav"
               aria-label="Main navigation"
-              sx={{ p: 2, width: 240 }}
-              gap={1}
+              sx={{ p: 2, width: 280 }}
+              gap={0.5}
             >
+              <Box sx={{ px: 1, pb: 2 }}>
+                <Logo />
+              </Box>
               {nav}
             </Stack>
           </Drawer>
@@ -317,7 +304,7 @@ function App() {
                   <Route
                     path="*"
                     element={
-                      <Empty title="Page not found" icon="search_off">
+                      <Empty title="Page not found">
                         <Button component={Link} to="/">
                           Go to Home
                         </Button>
@@ -407,14 +394,25 @@ function Login({
         gap={2.25}
         sx={{
           width: "100%",
-          maxWidth: 420,
+          maxWidth: 448,
           bgcolor: "background.paper",
           borderRadius: "28px",
           p: { xs: 3, sm: 5 },
         }}
       >
-        <Box sx={{ alignSelf: "center", mb: 2 }}>
-          <Logo large />
+        <Box sx={{ alignSelf: "center" }}>
+          <Logo />
+        </Box>
+        <Box sx={{ alignSelf: "center" }}>
+          <SignInIllustration height={132} />
+        </Box>
+        <Box sx={{ textAlign: "center", mb: 1 }}>
+          <Typography component="h1" variant="h5">
+            Sign in
+          </Typography>
+          <Typography variant="body2" color="text.secondary">
+            to continue to Barner
+          </Typography>
         </Box>
         <TextField
           name="email"
@@ -517,7 +515,7 @@ function Home({ api }: { api: Api }) {
       component="main"
       alignItems="center"
       gap={3}
-      sx={{ px: 2, pt: { xs: "10vh", sm: "15vh" }, pb: 4 }}
+      sx={{ px: 2, pt: { xs: "8vh", sm: "13vh" }, pb: 4 }}
     >
       <Logo large />
       <TextField
@@ -541,10 +539,20 @@ function Home({ api }: { api: Api }) {
                 <Icon>add_link</Icon>
               </InputAdornment>
             ),
-            sx: { borderRadius: 100 },
+            sx: (theme) => ({
+              borderRadius: 100,
+              minHeight: 56,
+              bgcolor: "background.paper",
+              "& fieldset": { border: 0 },
+              "&:hover": { bgcolor: theme.palette.tones.containerHigh },
+              "&.Mui-focused": {
+                bgcolor: theme.palette.background.default,
+                boxShadow: "0 1px 6px rgba(32,33,36,.28)",
+              },
+            }),
           },
         }}
-        sx={{ width: "100%", maxWidth: 580 }}
+        sx={{ width: "100%", maxWidth: 640 }}
       />
       <Stack direction="row" gap={1.5}>
         <Chip
@@ -577,11 +585,9 @@ function Home({ api }: { api: Api }) {
 
 function Empty({
   title,
-  icon,
   children,
 }: {
   title: string;
-  icon: string;
   children?: React.ReactNode;
 }) {
   return (
@@ -600,10 +606,12 @@ function Empty({
           bgcolor: "background.paper",
           borderRadius: "28px",
           p: 5,
-          "& > span": { fontSize: 36, color: "primary.main" },
         }}
       >
-        <Icon>{icon}</Icon>
+        <NotFoundIllustration />
+        <Typography color="text.secondary">
+          The page you're looking for doesn't exist.
+        </Typography>
         {children}
       </Stack>
     </Stack>

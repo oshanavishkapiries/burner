@@ -30,6 +30,8 @@ import {
   type StorageUsage,
 } from "@barner/shared";
 import { LinkSettings } from "./LinkSettings.js";
+import { KindIcon } from "../../brand/KindIcon.js";
+import { EmptyFilesIllustration } from "../../brand/Illustrations.js";
 
 export type Api = (path: string, init?: RequestInit) => Promise<Response>;
 
@@ -45,12 +47,6 @@ const labels: Record<FileKind, string> = {
   subtitle: "Subtitle",
   output: "Output",
   preview: "Preview",
-};
-const icons: Record<FileKind, string> = {
-  video: "movie",
-  subtitle: "subtitles",
-  output: "video_file",
-  preview: "play_circle",
 };
 const day = 86_400_000;
 
@@ -377,9 +373,13 @@ export function FilesPage({ api }: { api: Api }) {
           sx={{ p: 4, borderRadius: "24px", textAlign: "center" }}
         >
           <Stack alignItems="center" gap={1}>
-            <Box color="primary.main" sx={{ "& span": { fontSize: 36 } }}>
-              <Icon>folder_open</Icon>
-            </Box>
+            {files?.length ? (
+              <Box color="text.secondary" sx={{ "& span": { fontSize: 36 } }}>
+                <Icon>search_off</Icon>
+              </Box>
+            ) : (
+              <EmptyFilesIllustration />
+            )}
             <Typography>
               {files?.length ? "No files match your search." : "No files yet."}
             </Typography>
@@ -436,20 +436,8 @@ export function FilesPage({ api }: { api: Api }) {
                   onChange={() => toggle(file.id)}
                   slotProps={{ input: { "aria-label": "Select " + file.name } }}
                 />
-                <Box
-                  aria-hidden
-                  sx={{
-                    display: { xs: "none", sm: "grid" },
-                    placeItems: "center",
-                    borderRadius: "12px",
-                    width: 42,
-                    height: 42,
-                    bgcolor: "action.hover",
-                    color: "primary.main",
-                    flexShrink: 0,
-                  }}
-                >
-                  <Icon>{icons[file.kind]}</Icon>
+                <Box sx={{ display: { xs: "none", sm: "block" } }}>
+                  <KindIcon kind={file.kind} size={42} />
                 </Box>
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   {openVideo ? (

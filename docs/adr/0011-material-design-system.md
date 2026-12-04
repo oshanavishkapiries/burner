@@ -1,6 +1,6 @@
 # ADR 0011 — Google Material 3–style design system
 
-- Status: Accepted
+- Status: Accepted (colours, logo, icons and illustrations amended by [ADR 0013](0013-visual-identity.md))
 - Date: 2026-12-03
 
 ## Context

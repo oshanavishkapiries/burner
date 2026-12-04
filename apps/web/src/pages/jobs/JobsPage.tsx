@@ -29,6 +29,8 @@ import {
 } from "@barner/shared";
 import { copyText } from "../../clipboard.js";
 import { SystemPanel } from "./SystemPanel.js";
+import { KindIcon } from "../../brand/KindIcon.js";
+import { EmptyJobsIllustration } from "../../brand/Illustrations.js";
 import type { Api } from "../files/FilesPage.js";
 
 const stateLabels: Record<JobState, string> = {
@@ -40,11 +42,11 @@ const stateLabels: Record<JobState, string> = {
   cancelled: "Cancelled",
 };
 const kinds = {
-  transfer: ["Transfer", "download"],
-  extract: ["Extraction", "description"],
-  analyse: ["Analysis", "search"],
-  preview: ["Preview", "visibility"],
-  burn: ["Burn", "subtitles"],
+  transfer: "Transfer",
+  extract: "Extraction",
+  analyse: "Analysis",
+  preview: "Preview",
+  burn: "Burn",
 };
 const sections = [
   ["active", "Active", "No running or waiting jobs."],
@@ -118,7 +120,7 @@ function JobRow({
   useEffect(() => {
     if (selected) target.current?.scrollIntoView({ block: "nearest" });
   }, [selected]);
-  const [kind, icon] = kinds[job.kind];
+  const kind = kinds[job.kind];
   const elapsed =
     job.startedAt !== null && job.finishedAt !== null
       ? duration((job.finishedAt - job.startedAt) / 1000)
@@ -176,22 +178,7 @@ function JobRow({
         scrollMargin: 16,
       }}
     >
-      <Box
-        sx={{
-          display: "grid",
-          placeItems: "center",
-          flexShrink: 0,
-          width: 40,
-          height: 40,
-          borderRadius: "14px",
-          bgcolor: "primary.main",
-          color: "primary.contrastText",
-        }}
-      >
-        <span className="material-symbols-rounded" aria-hidden="true">
-          {icon}
-        </span>
-      </Box>
+      <KindIcon kind={job.kind} />
       <Stack gap={0.75} sx={{ flex: 1, minWidth: 0 }}>
         <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
           {title}
@@ -205,7 +192,9 @@ function JobRow({
                   ? "success"
                   : job.state === "running"
                     ? "primary"
-                    : "default"
+                    : job.state === "waiting"
+                      ? "warning"
+                      : "default"
             }
             variant={job.state === "running" ? "filled" : "outlined"}
           />
@@ -384,6 +373,15 @@ export function JobsPage({ api }: { api: Api }) {
       {!data && !error && <LinearProgress aria-label="Loading jobs" />}
       {data && id && !rows.some((job) => job.id === id) && (
         <Alert severity="info">Job not found.</Alert>
+      )}
+      {data && sections.every(([key]) => data[key].length === 0) && (
+        <Stack alignItems="center" gap={1} sx={{ py: 2, textAlign: "center" }}>
+          <EmptyJobsIllustration />
+          <Typography>No jobs yet.</Typography>
+          <Typography variant="body2" color="text.secondary">
+            Add a video on Home and its transfer, analysis and burns show up here.
+          </Typography>
+        </Stack>
       )}
       {data &&
         sections.map(([key, title, empty]) => (

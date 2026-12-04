@@ -235,14 +235,22 @@ async function collect(
       status.errorCode === "7" ||
       /download speed.*0|stop timeout|no data/i.test(
         status.errorMessage ?? "",
-      ) ||
-      (status.status === "complete" && completed < size)
+      )
     )
       throw new JobError(
         stalled,
-        status.errorMessage ?? "No torrent payload received",
+        status.errorMessage || "No torrent payload received",
       );
-    if (status.status === "complete") return;
+    // aria2 counts per-file completedLength by whole pieces, so a finished
+    // torrent can report fewer bytes than the selected files' sizes (shared
+    // boundary pieces, tiny files). Trust aria2's own "complete" state.
+    if (status.status === "complete") {
+      ctx.report({
+        phase: `${formatBytes(size)} of ${formatBytes(size)}`,
+        progress: 100,
+      });
+      return;
+    }
     if (status.status === "error" || status.status === "removed")
       throw new JobError(
         "Torrent download failed",

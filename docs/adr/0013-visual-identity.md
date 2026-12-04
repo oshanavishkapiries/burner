@@ -24,9 +24,10 @@ changing its structure.
   shown as tonal status chips.
 - **Brand accents:** Google blue `#4285F4`, red `#EA4335`, yellow `#FBBC04`, green
   `#34A853` are used only for the logo, file/job icons and illustrations.
-- **Brand mark:** an original film-frame mark split into the four accents with
-  two subtitle bars, chosen from Codex image-generation concepts and redrawn as SVG
-  (`assets/brand/`). A simplified variant is used ≤ 48 px. `scripts/brand/export.py`
+- **Brand mark:** an original flame-and-play mark (burning subtitles into video)
+  in the four accents, chosen by the owner from Codex image-generation concepts and
+  redrawn as SVG
+  (`assets/brand/`). A variant with a larger play button is used ≤ 48 px. `scripts/brand/export.py`
   renders the favicon, PNG, maskable and Apple touch icons.
 - **Typography:** Google Sans Flex (OFL, `@fontsource-variable/google-sans-flex`)
   for the wordmark, headings, navigation, chips and buttons; Roboto for body;

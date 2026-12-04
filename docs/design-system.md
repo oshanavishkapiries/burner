@@ -55,9 +55,9 @@ dialogs 28 px; menus 12 px; snackbars 8 px.
 
 ## Logo
 
-- Mark: film frame in the four accents with two subtitle bars. Use
+- Mark: a flame (burn) with a play button, in the four accents. Use
   `<Logo />` (app bar) or `<Logo large />` (Home): mark + wordmark.
-- ≤ 48 px (favicons) use `barner-mark-small.svg`: no sprocket holes, thicker bars.
+- ≤ 48 px (favicons) use `barner-mark-small.svg`: larger play button.
 - Keep clear space of ¼ of the mark size; do not recolour, rotate or add effects.
 - Regenerate icons after editing the SVG:
   `pip install pillow cairosvg && python scripts/brand/export.py`.

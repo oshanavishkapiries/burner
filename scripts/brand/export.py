@@ -43,7 +43,7 @@ def main() -> None:
     detailed = SRC / "barner-mark.svg"
     small = SRC / "barner-mark-small.svg"
 
-    # Favicons use the simplified mark so the subtitle bars stay visible.
+    # Favicons use the simplified mark so the play button stays visible.
     ico = [render(small, s) for s in (16, 32, 48)]
     ico[-1].save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)],
                  append_images=ico[:-1])

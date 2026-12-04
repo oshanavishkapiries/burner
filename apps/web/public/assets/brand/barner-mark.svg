@@ -1,30 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" role="img" aria-label="Barner">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Barner</title>
   <defs>
-    <clipPath id="frame"><rect x="12" y="28" width="168" height="136" rx="30"/></clipPath>
-    <clipPath id="bar1"><rect x="66" y="104" width="60" height="12" rx="6"/></clipPath>
-    <clipPath id="bar2"><rect x="56" y="124" width="80" height="12" rx="6"/></clipPath>
+    <clipPath id="flame">
+      <path d="M255 52C292 82 322 118 323 152L331 146C374 184 401 236 402 288C403 384 336 458 255 458C170 458 105 394 105 312C105 262 128 232 160 205C200 172 255 130 255 52Z"/>
+    </clipPath>
   </defs>
-  <g clip-path="url(#frame)">
-    <polygon fill="#4285F4" points="0,0 114,0 96,96 0,115.2"/>
-    <polygon fill="#EA4335" points="114,0 192,0 192,76.8 96,96"/>
-    <polygon fill="#FBBC04" points="96,96 192,76.8 192,192 78,192"/>
-    <polygon fill="#34A853" points="0,115.2 96,96 78,192 0,192"/>
+  <g clip-path="url(#flame)">
+    <rect width="512" height="512" fill="#EA4335"/>
+    <path d="M90 300C112 252 158 224 214 218L262 248C292 226 316 190 326 146L440 130L440 345C395 365 322 360 268 342C228 360 192 410 186 470L80 470Z" fill="#4285F4"/>
+    <path d="M262 248C292 226 316 190 326 146L440 130L440 345C395 365 322 360 268 342Z" fill="#FBBC04"/>
+    <path d="M186 470C190 412 226 358 268 342C322 360 395 365 440 345L440 480L186 480Z" fill="#34A853"/>
+    <path d="M90 300C112 252 158 224 214 218L214 392C200 410 190 436 186 470L80 470Z" fill="#4285F4"/>
   </g>
-  <g fill="#FFFFFF">
-    <rect x="46" y="48" width="100" height="96" rx="14"/>
-    <rect x="22" y="52" width="12" height="14" rx="4"/>
-    <rect x="22" y="89" width="12" height="14" rx="4"/>
-    <rect x="22" y="126" width="12" height="14" rx="4"/>
-    <rect x="158" y="52" width="12" height="14" rx="4"/>
-    <rect x="158" y="89" width="12" height="14" rx="4"/>
-    <rect x="158" y="126" width="12" height="14" rx="4"/>
-  </g>
-  <g clip-path="url(#bar1)">
-    <rect x="60" y="100" width="40" height="20" fill="#4285F4"/>
-    <polygon fill="#EA4335" points="100,100 132,100 132,120 96,120"/>
-  </g>
-  <g clip-path="url(#bar2)">
-    <rect x="50" y="120" width="48" height="20" fill="#34A853"/>
-    <polygon fill="#FBBC04" points="98,120 142,120 142,140 94,140"/>
-  </g>
+  <path d="M203 236L316 300L203 366Z" fill="#fff" stroke="#fff" stroke-width="26" stroke-linejoin="round"/>
 </svg>

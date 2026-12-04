@@ -11,9 +11,9 @@ illustrations.
 ## Decisions
 
 ### Brand mark
-- Original geometric mark: a rounded play shape whose body is built from coloured
-  "subtitle bars" in Google blue, red, yellow and green. It must not copy any
-  existing Google or YouTube logo shape.
+- Original mark: a flame (burning subtitles in) with a white play button, split into
+  Google blue, red, yellow and green. The owner chose this concept; it must not copy
+  an existing Google logo exactly.
 - Workflow: Codex image generation produces raster concepts
   (`artifacts/brand/concepts/`); the chosen concept is redrawn as a clean SVG
   (`assets/brand/barner-mark.svg`); `scripts/brand/export.py` (Pillow + CairoSVG)

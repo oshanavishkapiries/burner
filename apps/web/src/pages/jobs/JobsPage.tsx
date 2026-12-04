@@ -28,6 +28,7 @@ import {
   type JobState,
 } from "@barner/shared";
 import { copyText } from "../../clipboard.js";
+import { SystemPanel } from "./SystemPanel.js";
 import type { Api } from "../files/FilesPage.js";
 
 const stateLabels: Record<JobState, string> = {
@@ -444,6 +445,7 @@ export function JobsPage({ api }: { api: Api }) {
             </Paper>
           </Stack>
         ))}
+      <SystemPanel api={api} />
       <Menu
         anchorEl={menu?.anchor}
         open={Boolean(job && menu?.anchor.isConnected)}

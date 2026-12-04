@@ -218,3 +218,77 @@ starts with a shift of zero.
 To add a font, place its `.ttf` or `.otf` file in the `fonts` folder of your
 Barner data volume (`/data/fonts` inside the container). Restart Barner and
 reopen **Advanced** to find its family in **Font**.
+
+## Burning
+
+Choose a source under **Subtitles**, then open **Output**. Select one or more
+**Quality presets**. Each selected preset creates a separate burn job with the
+current subtitle source, style, timing, codec, audio, and encoder speed.
+
+| Quality preset | Video bitrate | Output height |
+| -------------- | ------------: | ------------: |
+| **1080p**      |    3,200 kbps |  1,080 pixels |
+| **720p**       |    1,600 kbps |    720 pixels |
+| **480p**       |      750 kbps |    480 pixels |
+
+Barner offers presets at or below the source height. For video shorter than
+480 pixels, **Original** keeps the source height and uses a bitrate
+proportional to its pixel count. The MP4 output preserves the display aspect
+ratio and converts HDR to SDR.
+
+Under **Codec**, choose **H.264** for the widest playback compatibility.
+**H.265** can retain more detail at the same target bitrate, typically takes
+longer to encode, and requires a player that supports HEVC. The **Audio** menu
+uses the source's default track, or the first track if none is marked default.
+Choose a specific track or **Keep all audio tracks**. Every selected track is
+encoded to AAC.
+
+In **Output → Advanced**, **Encoder speed** offers **Fastest**, **Faster**,
+**Balanced**, and **Better quality**. Slower settings spend more encoding time
+on the same target bitrate. The default comes from the server's tuning.
+
+Each estimate shows the approximate output size, encoding time on this
+server, and whether space is available. The time comes from the server
+benchmark. Once encoding starts, **Jobs** shows the live phase, speed,
+progress, and time remaining. If you see **Needs more free space**, the job
+can wait for space. Outputs that exceed the effective storage limit cannot
+be queued. Select **Burn** to start. For a long job, choose **Use a faster
+setting** after reviewing its estimate, or **Start anyway** to keep your
+current settings.
+
+When the burn completes, find the MP4 under **Outputs** on the video page,
+under **Outputs** in **Files**, or through **Download** and **Copy link** in
+the completed **Jobs** row menu.
+
+## Previewing
+
+Select **Preview** in **Output** to play up to 10 seconds with your current
+subtitle settings and the first selected quality preset. A preview uses
+browser-playable H.264 and a separate job slot. **Start time** defaults to the
+first subtitle cue after the timing shift. Enter a time as `HH:MM:SS` or move
+the slider, then select **Render preview** to check a different part of the
+video. If you see **No subtitles in this part — try another start time**,
+choose a section with dialogue.
+
+Use **Download** to save the clip. Each new preview replaces the previous
+preview for that video. Barner removes previews after 24 hours.
+
+## Tuning the server
+
+Open **System** on the **Jobs** page to see CPUs, memory, storage, **Parallel
+burns**, **Threads per burn**, default encoder speeds, benchmark results, and
+the Sinhala rendering self-check. Tunable settings show **(auto)** or
+**(set in .env)**. During startup benchmarking, the **System** panel shows
+**Measuring server speed…**. Full burns can start once measuring finishes.
+
+- `MAX_CONCURRENT_BURNS=auto` derives parallelism from the detected CPU and
+  memory limits. Set it to a positive number to override the burn count.
+- `ENCODER_THREADS=auto` divides the detected CPUs among parallel burns.
+  Set it to a positive number to choose the thread count per burn.
+- `ENCODER_SPEED=auto` picks the default for each codec. Override it with
+  `fastest`, `faster`, `balanced`, or `quality`.
+- `DEFAULT_PRESET` and `DEFAULT_CODEC` control the initial **Output** selection.
+  If the preferred preset is unavailable, Barner selects the highest offered
+  preset.
+- `SLOW_JOB_HOURS` sets the duration threshold for **Start a long burn?** and
+  defaults to 6 hours.

@@ -116,3 +116,4 @@ export interface VideoDetails {
   analysisError: string | null;
 }
 export * from "./subtitles.js";
+export * from "./encoding.js";

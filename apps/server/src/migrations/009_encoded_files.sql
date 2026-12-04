@@ -1,0 +1,6 @@
+CREATE TABLE encoded_files (
+  file_id TEXT PRIMARY KEY REFERENCES files(id) ON DELETE CASCADE,
+  preset TEXT NOT NULL,
+  codec TEXT NOT NULL,
+  no_cues INTEGER NOT NULL DEFAULT 0
+);

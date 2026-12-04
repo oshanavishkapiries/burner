@@ -147,6 +147,10 @@ export class Storage {
       .get(id) as FileRow | undefined;
   }
 
+  isAvailable(id: string) {
+    return !this.removing.has(id) && this.get(id)?.status === "ready";
+  }
+
   list(includeCompanions = false) {
     return this.db
       .prepare(
@@ -535,7 +539,7 @@ export class Storage {
 
   deletesAt(file: FileRow) {
     const days = file.kind === "preview" ? 1 : this.retentionDays;
-    return days && !file.pinned && file.status === "ready"
+    return days && (file.kind === "preview" || !file.pinned) && file.status === "ready"
       ? file.createdAt + days * day
       : null;
   }

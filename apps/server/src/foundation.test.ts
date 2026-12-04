@@ -73,6 +73,8 @@ it("applies migrations once, enables WAL and foreign keys, and reopens existing 
     { version: 5 },
     { version: 6 },
     { version: 7 },
+    { version: 8 },
+    { version: 9 },
   ]);
   expect(second.prepare("SELECT ip FROM login_failures").get()).toEqual({
     ip: "test",
@@ -259,6 +261,6 @@ it("reports degraded health and refuses authenticated burn and preview requests"
       cookies: { [cookie.name]: cookie.value },
     });
     expect(response.statusCode).toBe(503);
-    expect(response.json().message).toContain("Sinhala shaping is unavailable");
+    expect(response.json().message).toBe("Subtitle rendering is unavailable — see Health");
   }
 });

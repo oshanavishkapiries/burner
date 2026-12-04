@@ -23,3 +23,12 @@
   word-wrap: normal;
   direction: ltr;
 }
+
+.accordion-chevron {
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-right: 8px;
+}

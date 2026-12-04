@@ -39,7 +39,7 @@ export interface JobHandler<P = unknown> {
   resumable: boolean;
   waitForStorage?: boolean;
   estimateReservation(params: P, context: EstimateContext): Promise<number>;
-  run(params: P, context: JobContext): Promise<{ outputs: string[]; commit?: () => void }>;
+  run(params: P, context: JobContext): Promise<{ outputs: string[]; commit?: () => void; afterPublish?: () => Promise<void> }>;
 }
 
 const priority: JobKind[] = [
@@ -72,6 +72,7 @@ export class JobScheduler {
     private readonly storage: Storage,
     private readonly limits: Record<JobKind, number>,
     private readonly onError: (error: unknown) => void = console.error,
+    private readonly canStart: (kind: JobKind) => boolean = () => true,
   ) {
     this.detach = [
       storage.registerFileUse((id, exceptJobId) => jobs.usingFile(id, exceptJobId)),
@@ -165,7 +166,7 @@ export class JobScheduler {
     if (event === "storage.changed") this.wake();
   };
 
-  private wake() {
+  wake() {
     if (!this.running || this.closed) return;
     for (const kind of priority) {
       if (!this.handlers.has(kind) && ![...this.variants.values()].some((handler) => handler.kind === kind)) continue;
@@ -188,6 +189,7 @@ export class JobScheduler {
   private async fill(kind: JobKind) {
     while (
       !this.closed &&
+      this.canStart(kind) &&
       [...this.executions.values()].filter((run) => run.kind === kind).length <
         this.limits[kind]
     ) {
@@ -360,6 +362,7 @@ export class JobScheduler {
         },
       );
       terminal = this.jobs.get(id);
+      await result.afterPublish?.().catch(this.onError);
       for (const next of followUps)
         this.storage.events.emit("change", "job.created", next.id);
     } catch (error) {
@@ -391,6 +394,13 @@ export class JobScheduler {
     this.storage.events.emit("change", "job.created", job.id);
     this.wake();
     return job;
+  }
+
+  enqueueMany<P>(inputs: JobInput<P>[]) {
+    const jobs = this.jobs.db.transaction(() => inputs.map((input) => this.jobs.create(input))).immediate();
+    for (const job of jobs) this.storage.events.emit("change", "job.created", job.id);
+    this.wake();
+    return jobs;
   }
 
   async cancel(id: string) {

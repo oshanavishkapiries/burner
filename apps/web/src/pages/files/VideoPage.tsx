@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Button,
@@ -8,12 +8,18 @@ import {
   DialogContent,
   DialogTitle,
   LinearProgress,
-  Paper,
   Stack,
   Typography,
 } from "@mui/material";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { formatBytes, type MediaInfo, type VideoDetails } from "@barner/shared";
+import {
+  formatBytes,
+  type MediaInfo,
+  type VideoDetails,
+  type SubtitleRenderSpec,
+} from "@barner/shared";
+import { Section } from "./VideoSection.js";
+import { Output } from "./Output.js";
 import { Subtitles } from "./Subtitles.js";
 import type { Api } from "./FilesPage.js";
 
@@ -64,27 +70,6 @@ function language(code: string | null) {
   } catch {
     return code;
   }
-}
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <Paper
-      component="section"
-      aria-label={title}
-      elevation={0}
-      sx={{
-        p: { xs: 2, sm: 2.5 },
-        border: 1,
-        borderColor: "divider",
-        borderRadius: "24px",
-      }}
-    >
-      <Typography component="h2" variant="h6" sx={{ mb: 0.75 }}>
-        {title}
-      </Typography>
-      {children}
-    </Paper>
-  );
 }
 
 function Source({ info }: { info: MediaInfo }) {
@@ -218,6 +203,7 @@ export function VideoPage({ api }: { api: Api }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [details, setDetails] = useState<VideoDetails | null>();
+  const [subtitle, setSubtitle] = useState<SubtitleRenderSpec>();
   const [loadError, setLoadError] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -226,6 +212,7 @@ export function VideoPage({ api }: { api: Api }) {
     let current = 0;
     let active = true;
     setDetails(undefined);
+    setSubtitle(undefined);
     setLoadError(false);
     setConfirm(false);
     setDeleteError("");
@@ -394,8 +381,18 @@ export function VideoPage({ api }: { api: Api }) {
             api={api}
             videoId={file.id}
             analyzed={Boolean(info)}
+            onSettingsChange={setSubtitle}
           />
         </Section>
+      )}
+      {file?.status === "ready" && file.id === id && info && (
+        <Output
+          key={file.id}
+          api={api}
+          videoId={file.id}
+          info={info}
+          subtitle={subtitle}
+        />
       )}
       <Dialog
         open={confirm}

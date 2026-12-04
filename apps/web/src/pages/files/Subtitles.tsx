@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Accordion,
   AccordionDetails,
@@ -81,14 +81,17 @@ export function Subtitles({
   api,
   videoId,
   analyzed,
+  onSettingsChange,
 }: {
   api: Api;
   videoId: string;
   analyzed: boolean;
+  onSettingsChange: (settings: SubtitleRenderSpec | undefined) => void;
 }) {
   const [options, setOptions] = useState<SubtitleOption[]>([]);
   const [selected, setSelected] = useState("");
   const [details, setDetails] = useState<SubtitleInfo>();
+  const [verifiedPath, setVerifiedPath] = useState("");
   const [encoding, setEncoding] = useState("");
   const [error, setError] = useState("");
   const [listError, setListError] = useState("");
@@ -100,15 +103,19 @@ export function Subtitles({
   const [shiftMs, setShift] = useState(0);
   const path = "/api/videos/" + encodeURIComponent(videoId) + "/subtitles";
   const option = options.find((item) => optionKey(item) === selected);
-  const settings: SubtitleRenderSpec | undefined = option && {
-    source:
-      option.source.type === "file" && encoding
-        ? { ...option.source, encoding }
-        : option.source,
-    kind: option.kind,
-    style,
-    shiftMs,
-  };
+  const settings = useMemo<SubtitleRenderSpec | undefined>(
+    () =>
+      option && {
+        source:
+          option.source.type === "file" && encoding
+            ? { ...option.source, encoding }
+            : option.source,
+        kind: option.kind,
+        style,
+        shiftMs,
+      },
+    [option, encoding, style, shiftMs],
+  );
   const source = settings?.source;
   const image = settings?.kind === "image";
   const originalStyles = details?.format === "ASS" || details?.format === "SSA";
@@ -151,12 +158,19 @@ export function Subtitles({
         ? path + "/" + source.streamIndex
         : "";
   useEffect(() => {
+    onSettingsChange(detailsPath === verifiedPath ? settings : undefined);
+  }, [detailsPath, verifiedPath, settings, onSettingsChange]);
+
+  useEffect(() => {
     if (!detailsPath) return;
     let active = true;
     void api(detailsPath, { signal: AbortSignal.timeout(65_000) })
       .then(json<SubtitleInfo>)
       .then((result) => {
-        if (active) setDetails(result);
+        if (active) {
+          setDetails(result);
+          setVerifiedPath(detailsPath);
+        }
       })
       .catch((failure: Error) => {
         if (active) {
@@ -193,6 +207,7 @@ export function Subtitles({
   }
 
   function select(key: string) {
+    if (key !== selected || encoding) setVerifiedPath("");
     setSelected(key);
     setEncoding("");
     setDetails(undefined);
@@ -457,19 +472,7 @@ export function Subtitles({
         }}
       >
         <AccordionSummary
-          expandIcon={
-            <Box
-              aria-hidden="true"
-              sx={{
-                width: 9,
-                height: 9,
-                borderRight: 2,
-                borderBottom: 2,
-                transform: "rotate(45deg)",
-                mr: 1,
-              }}
-            />
-          }
+          expandIcon={<span className="accordion-chevron" aria-hidden="true" />}
         >
           Advanced
         </AccordionSummary>

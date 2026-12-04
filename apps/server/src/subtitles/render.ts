@@ -164,11 +164,12 @@ export async function buildSubtitleInput(
   { storage, file: video, media, fontsDir }: Video,
   outHeight: number,
   workDir: string,
+  options: { start?: number; width?: number; signal?: AbortSignal } = {},
 ) {
   const spec = subtitleRenderSpecSchema.parse(input);
   const { source } = spec;
   if (spec.kind === "text") {
-    const parsed = await readTextSource(storage, video, media, source);
+    const parsed = await readTextSource(storage, video, media, source, options.signal);
     const [width, height] = (media.video.displayAspectRatio ?? "")
       .split(":")
       .map(Number);
@@ -181,8 +182,8 @@ export async function buildSubtitleInput(
       assPath,
       generateAss(
         parsed,
-        spec,
-        Math.max(1, Math.round(outHeight * aspect)),
+        { ...spec, shiftMs: spec.shiftMs - (options.start ?? 0) * 1000 },
+        options.width ?? Math.max(1, Math.round(outHeight * aspect)),
         outHeight,
       ),
     );

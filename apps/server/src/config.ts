@@ -48,6 +48,9 @@ export const envSchema = z.object({
     .union([z.literal("auto"), positiveInteger])
     .default("auto"),
   MAX_CONCURRENT_TRANSFERS: positiveInteger.prefault("3"),
+  ENCODER_THREADS: z
+    .union([z.literal("auto"), positiveInteger])
+    .default("auto"),
   ENCODER_SPEED: z
     .enum(["auto", "fastest", "faster", "balanced", "quality"])
     .default("auto"),

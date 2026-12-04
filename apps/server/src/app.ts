@@ -2,6 +2,7 @@ import Fastify, { LogController, type FastifyRequest } from "fastify";
 import cookies from "@fastify/cookie";
 import staticFiles from "@fastify/static";
 import { existsSync } from "node:fs";
+import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type Database from "better-sqlite3";
 import type { Health } from "@barner/shared";
@@ -20,6 +21,9 @@ import { registerTorrent } from "./ingest/torrent.js";
 import { registerUploads } from "./ingest/uploads.js";
 import { registerAnalysis, registerVideoRoutes } from "./media/routes.js";
 import { registerSubtitleRoutes } from "./subtitles/routes.js";
+import { registerEncoding } from "./encode/routes.js";
+import { deriveTuning, detectResources, readDisk } from "./system/resources.js";
+import { SystemBenchmark } from "./system/benchmark.js";
 import type { Config } from "./config.js";
 
 class RequestLogging extends LogController {
@@ -41,6 +45,7 @@ export async function createApp(
     { now },
   ),
   configureJobs?: (scheduler: JobScheduler) => void,
+  options: { benchmark?: boolean } = {},
 ) {
   const app = Fastify({
     logController: new RequestLogging(),
@@ -55,20 +60,20 @@ export async function createApp(
   });
   await app.register(cookies);
   registerAuth(app, db, config, now);
+  const tuning = deriveTuning(detectResources(), config);
+  const benchmark = new SystemBenchmark(db, tuning);
   const jobs = new JobScheduler(
     new JobRepository(db, now),
     storage,
     {
-      burn:
-        config.MAX_CONCURRENT_BURNS === "auto"
-          ? 1
-          : config.MAX_CONCURRENT_BURNS,
+      burn: tuning.burnConcurrency,
       transfer: config.MAX_CONCURRENT_TRANSFERS,
       extract: 1,
       analyse: 2,
       preview: 1,
     },
     (error) => app.log.error(error, "Job scheduler failed"),
+    (kind) => kind !== "burn" || benchmark.status !== "measuring",
   );
   configureJobs?.(jobs);
   registerArchive(jobs);
@@ -84,6 +89,22 @@ export async function createApp(
   registerJobRoutes(app, jobs, storage, describeFile);
   registerVideoRoutes(app, jobs, storage, describeFile);
   await registerSubtitleRoutes(app, db, storage);
+  registerEncoding(
+    app,
+    jobs,
+    storage,
+    describeFile,
+    config,
+    tuning,
+    benchmark,
+    health,
+  );
+  const temp = dirname(storage.jobsPath);
+  if (options.benchmark) {
+    void benchmark
+      .start(temp, (error) => app.log.error(error, "Server benchmark failed"))
+      ?.then(() => jobs.wake());
+  }
   jobs.start();
   registerDownloads(app, storage, now);
   let sweeping: Promise<void> | undefined;
@@ -96,23 +117,20 @@ export async function createApp(
       });
   }, 3_600_000).unref();
   app.get("/api/health", async () => health);
-  app.get("/api/fonts", async () => ({ families: await subtitleFonts(storage.fontsPath) }));
-  app.addHook("onRequest", async (request, reply) => {
-    if (
-      !health.sinhalaShaping &&
-      request.method === "POST" &&
-      /^\/api\/videos\/[^/]+\/(?:burns|preview)(?:\?|$)/.test(request.url)
-    ) {
-      return reply.code(503).send({
-        message:
-          "Sinhala shaping is unavailable. Burn and preview require a working media toolchain.",
-      });
-    }
-  });
+  app.get("/api/fonts", async () => ({
+    families: await subtitleFonts(storage.fontsPath),
+  }));
   app.get("/api/system", async () => {
     const { BARNER_PASSCODE, ...visible } = config;
     void BARNER_PASSCODE;
-    return { ...visible, PUBLIC_URL: visible.PUBLIC_URL ?? null };
+    return {
+      ...visible,
+      PUBLIC_URL: visible.PUBLIC_URL ?? null,
+      tuning,
+      benchmark: benchmark.snapshot(),
+      storage: { ...readDisk(dirname(temp)), ...storage.usage() },
+      health,
+    };
   });
   const root = fileURLToPath(new URL("../../web/dist/", import.meta.url));
   if (existsSync(root)) {
@@ -137,6 +155,7 @@ export async function createApp(
   app.addHook("onClose", async () => {
     clearInterval(sweep);
     await jobs.close();
+    await benchmark.close();
     await aria2.close();
     await sweeping;
     db.close();

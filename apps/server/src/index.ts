@@ -16,6 +16,10 @@ try {
     config,
     openDatabase(join(data, "db/barner.sqlite")),
     health,
+    undefined,
+    undefined,
+    undefined,
+    { benchmark: true },
   );
   await app.listen({ host: "0.0.0.0", port: config.PORT });
   for (const signal of ["SIGINT", "SIGTERM"] as const)

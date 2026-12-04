@@ -15,7 +15,7 @@ const cleanup: (() => Promise<void>)[] = [];
 afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
 });
-async function setup(limit = 1000) {
+async function setup(limit = 1000, canStart?: (kind: keyof typeof limits) => boolean) {
   const root = await mkdtemp(join(tmpdir(), "barner-jobs-"));
   const path = join(root, "jobs.sqlite");
   let time = Date.now();
@@ -26,7 +26,7 @@ async function setup(limit = 1000) {
       now: () => time,
       statfs: () => ({ bavail: (10 * 1024 ** 3) / 4096, bsize: 4096 }),
     });
-    const scheduler = new JobScheduler(jobs, storage, limits);
+    const scheduler = new JobScheduler(jobs, storage, limits, undefined, canStart);
     cleanup.push(async () => {
       if (!db.open) return;
       await scheduler.close();
@@ -186,6 +186,33 @@ it("rolls back the entire publication if a second output cannot be registered", 
   expect(storage.list()).toHaveLength(0);
   expect(await Array.fromAsync(storage.adapter("local").list())).toEqual([]);
   expect(storage.usage()).toMatchObject({ used: 0, reserved: 0 });
+});
+
+it("queues burns during a benchmark while allowing previews to run", async () => {
+  let measuring = true;
+  const { jobs, scheduler, storage } = await setup(
+    1000,
+    (kind) => kind !== "burn" || !measuring,
+  );
+  for (const kind of ["burn", "preview"] as const) {
+    scheduler.register({
+      kind,
+      resumable: false,
+      estimateReservation: async () => 10,
+      run: async () => ({ outputs: [] }),
+    });
+  }
+  const burn = scheduler.enqueue(input);
+  const preview = scheduler.enqueue({ ...input, kind: "preview" });
+  const previewDone = finished(storage, preview.id);
+  scheduler.start();
+  await previewDone;
+  expect(jobs.get(burn.id)?.state).toBe("queued");
+  measuring = false;
+  const burnDone = finished(storage, burn.id);
+  scheduler.wake();
+  await burnDone;
+  expect(jobs.get(burn.id)?.state).toBe("completed");
 });
 
 it("starts 2 of 5 burns in FIFO order and admits previews independently", async () => {

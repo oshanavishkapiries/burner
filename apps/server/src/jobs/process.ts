@@ -30,6 +30,7 @@ export function runProcess(
     signal: AbortSignal;
     onStdout?: (line: string) => void;
     errorSummary?: (stderr: string) => string | undefined;
+    errorOnStderr?: (stderr: string) => boolean;
     displayArgs?: string[];
   },
 ) {
@@ -102,20 +103,20 @@ export function runProcess(
         reject(signal.reason);
         return;
       }
-      if (code === 0 && !failure) {
-        resolve();
-        return;
-      }
       const offset = count > 200 ? count % 200 : 0;
       const stderr = [...lines.slice(offset), ...lines.slice(0, offset)].join(
         "\n",
       );
+      if (code === 0 && !failure && !options.errorOnStderr?.(stderr)) {
+        resolve();
+        return;
+      }
       const invocation = [command, ...(options.displayArgs ?? args)]
         .map((arg) => JSON.stringify(arg))
         .join(" ");
       const result =
         failure?.message ??
-        (exitSignal ? `Stopped by ${exitSignal}` : `Exit status ${code}`);
+        (exitSignal ? `Stopped by ${exitSignal}` : code === 0 ? "Tool reported an error" : `Exit status ${code}`);
       const tool = basename(command);
       const corruptVideo =
         /^ff(?:mpeg|probe)$/.test(tool) &&

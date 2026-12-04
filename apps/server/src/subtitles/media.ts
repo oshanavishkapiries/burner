@@ -112,6 +112,7 @@ export async function extractText(
   path: string,
   streamIndex: number,
   media: MediaInfo,
+  signal?: AbortSignal,
 ) {
   const track = media.subtitles.find(({ index }) => index === streamIndex);
   if (track?.type !== "text")
@@ -133,7 +134,7 @@ export async function extractText(
         "ass",
         "pipe:1",
       ],
-      { encoding: "buffer", maxBuffer: subtitleLimit, timeout: 60000 },
+      { encoding: "buffer", maxBuffer: subtitleLimit, timeout: 60000, signal },
     );
     const parsed = parseSubtitle(stdout, "track.ass");
     // A converted text stream has generated styles. Only original ASS/SSA styles
@@ -150,6 +151,7 @@ export async function extractText(
               : track.codec,
     };
   } catch (error) {
+    signal?.throwIfAborted();
     if (error instanceof InvalidSubtitle) throw error;
     throw new InvalidSubtitle("Could not read the embedded subtitle track");
   }
@@ -160,11 +162,12 @@ export async function readTextSource(
   video: File,
   media: MediaInfo,
   source: SubtitleRenderSpec["source"],
+  signal?: AbortSignal,
 ) {
   if (source.type === "embedded") {
     if (source.videoFileId !== video.id)
       throw new InvalidSubtitle("Subtitle track belongs to another video");
-    return extractText(storage.localPath(video), source.streamIndex, media);
+    return extractText(storage.localPath(video), source.streamIndex, media, signal);
   }
   const file = storage
     .subtitles(video.id)

@@ -80,7 +80,7 @@ function bitmap(format: string): SubtitleInfo {
   };
 }
 
-function failure(reply: FastifyReply, error: unknown) {
+export function failure(reply: FastifyReply, error: unknown) {
   if (error instanceof InvalidSubtitle)
     return reply.code(422).send({ message: error.message });
   if (error instanceof InsufficientStorage)

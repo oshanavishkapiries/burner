@@ -8,6 +8,7 @@
   },
   "dependencies": {
     "@barner/shared": "*",
+    "zod": "^4",
     "@fastify/cookie": "^11",
     "@fastify/multipart": "^10.1.9",
     "@fastify/static": "^11.0.0",

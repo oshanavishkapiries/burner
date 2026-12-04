@@ -23,6 +23,7 @@
     "@playwright/test": "^1.65",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "vite": "^7"
+    "vite": "^7",
+    "@barner/shared": "*"
   }
 }

@@ -4,7 +4,7 @@ import { JobError } from "../jobs/process.js";
 import type { JobContext } from "../jobs/scheduler.js";
 
 const archiveHeaders = ["504b0304", "504b0506", "526172211a07", "377abcaf271c"];
-export const subtitleExtensions = new Set(
+const subtitleExtensions = new Set(
   ".srt .vtt .ass .ssa .sub .idx .sup .sbv .smi .sami .ttml .dfxp .xml".split(" "),
 );
 export const subtitleUploadMessage = "Add subtitles from a video's page";

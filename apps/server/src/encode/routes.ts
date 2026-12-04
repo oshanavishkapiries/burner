@@ -15,8 +15,9 @@ import {
 } from "@barner/shared";
 import type { Config } from "../config.js";
 import type { JobScheduler } from "../jobs/scheduler.js";
-import { InsufficientStorage, type Storage } from "../storage/service.js";
+import type { Storage } from "../storage/service.js";
 import { InvalidSubtitle } from "../subtitles/parse.js";
+import { failure } from "../subtitles/routes.js";
 import type { ResourceTuning } from "../system/resources.js";
 import type { SystemBenchmark } from "../system/benchmark.js";
 import { availablePresets } from "./buildCommand.js";
@@ -146,13 +147,6 @@ export function registerEncoding(
     if (!source)
       void reply.code(409).send({ message: "Video analysis is not ready" });
     return source;
-  }
-  function failure(reply: FastifyReply, error: unknown) {
-    if (error instanceof InvalidSubtitle)
-      return reply.code(422).send({ message: error.message });
-    if (error instanceof InsufficientStorage)
-      return reply.code(507).send({ message: error.message });
-    throw error;
   }
 
   app.get<{ Params: { id: string } }>(

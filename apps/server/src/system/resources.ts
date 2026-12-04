@@ -5,7 +5,7 @@ import {
   encodingSpeeds,
   type EncodingCodec,
   type EncodingSpeed,
-} from "@barner/shared";
+} from "@burner/shared";
 import type { Config } from "../config.js";
 
 const gib = 1024 ** 3;

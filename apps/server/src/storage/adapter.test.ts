@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 import { LocalAdapter, copyBetween } from "./adapter.js";
 
 it("moves a local source and streams identical bytes across adapter roots", async () => {
-  const root = await mkdtemp(join(tmpdir(), "barner-adapter-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-adapter-"));
   try {
     const source = new LocalAdapter(join(root, "first"));
     const destination = new LocalAdapter(join(root, "second"), "second");

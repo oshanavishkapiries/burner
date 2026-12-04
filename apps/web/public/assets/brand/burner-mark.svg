@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <title>Barner</title>
+  <title>Burner</title>
   <defs>
     <clipPath id="flame">
       <path d="M255 52C292 82 322 118 323 152L331 146C374 184 401 236 402 288C403 384 336 458 255 458C170 458 105 394 105 312C105 262 128 232 160 205C200 172 255 130 255 52Z"/>

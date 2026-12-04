@@ -19,11 +19,11 @@ let videoId: string;
 let cookie: string;
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "barner-subtitles-api-"));
+  root = await mkdtemp(join(tmpdir(), "burner-subtitles-api-"));
   const db = openDatabase(":memory:");
   const config = loadConfig({
-    BARNER_EMAIL: "owner@example.test",
-    BARNER_PASSCODE: "fixture-passcode",
+    BURNER_EMAIL: "owner@example.test",
+    BURNER_PASSCODE: "fixture-passcode",
     STORAGE_LIMIT: "10GB",
     LOG_LEVEL: "silent",
   });
@@ -53,7 +53,7 @@ beforeEach(async () => {
   const login = await app.inject({
     method: "POST",
     url: "/api/auth/login",
-    payload: { email: config.BARNER_EMAIL, passcode: config.BARNER_PASSCODE },
+    payload: { email: config.BURNER_EMAIL, passcode: config.BURNER_PASSCODE },
   });
   cookie = String(login.headers["set-cookie"]).split(";")[0];
 });
@@ -64,7 +64,7 @@ afterEach(async () => {
 
 const url = () => `/api/videos/${videoId}/subtitles`;
 async function upload(...parts: { name: string; bytes: Buffer }[]) {
-  const boundary = "barner-fixture-boundary";
+  const boundary = "burner-fixture-boundary";
   const payload = Buffer.concat([
     ...parts.flatMap(({ name, bytes }) => [
       Buffer.from(

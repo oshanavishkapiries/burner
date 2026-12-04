@@ -1,5 +1,5 @@
 {
-  "name": "@barner/server",
+  "name": "@burner/server",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     "build": "tsc && mkdir -p dist/migrations && cp src/migrations/*.sql dist/migrations/"
   },
   "dependencies": {
-    "@barner/shared": "*",
+    "@burner/shared": "*",
     "zod": "^4",
     "@fastify/cookie": "^11",
     "@fastify/multipart": "^10.1.9",

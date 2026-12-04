@@ -6,7 +6,7 @@
 
 ## Context
 
-ADR 0011 gave Barner Material 3 components themed from one green seed colour.
+ADR 0011 gave Burner Material 3 components themed from one green seed colour.
 The result was correct but anonymous: a placeholder logo, one colour everywhere,
 identical icons for every file and empty states without visual cues. The owner
 wants the app to feel like a Google product (Drive is the reference) without

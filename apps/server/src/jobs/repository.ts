@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type Database from "better-sqlite3";
-import type { JobKind, JobSection, JobState, JobSummary } from "@barner/shared";
+import type { JobKind, JobSection, JobState, JobSummary } from "@burner/shared";
 
 export const day = 86_400_000;
 export type JobInput<P = unknown> = {

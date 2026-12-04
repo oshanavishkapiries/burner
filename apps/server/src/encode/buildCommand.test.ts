@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import type { MediaInfo } from "@barner/shared";
+import type { MediaInfo } from "@burner/shared";
 import { availablePresets, buildCommand, outputName } from "./buildCommand.js";
 
 function media(
@@ -224,7 +224,7 @@ it.each(["embedded PGS", "external PGS", "VobSub"])(
       import.meta.url,
     );
     const path = (name: string) => fileURLToPath(new URL(name, fixtures));
-    const work = mkdtempSync(join(tmpdir(), "barner-bitmap-seek-"));
+    const work = mkdtempSync(join(tmpdir(), "burner-bitmap-seek-"));
     const source = path("pgs.mkv");
     const input = media({ width: 160, height: 90 });
     const map = format === "embedded PGS" ? "2" : "s:0";

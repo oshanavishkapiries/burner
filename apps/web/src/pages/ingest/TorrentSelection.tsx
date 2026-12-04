@@ -3,7 +3,7 @@ import {
   Alert, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle,
   FormControlLabel, Stack, Typography,
 } from "@mui/material";
-import { formatBytes, type JobSummary } from "@barner/shared";
+import { formatBytes, type JobSummary } from "@burner/shared";
 import type { Api } from "../files/FilesPage.js";
 
 type Selection = {

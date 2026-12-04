@@ -3,7 +3,7 @@ import { readFile, readdir, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, relative, sep } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { formatBytes } from "@barner/shared";
+import { formatBytes } from "@burner/shared";
 import { JobError } from "../jobs/process.js";
 import type { JobContext, JobScheduler } from "../jobs/scheduler.js";
 import { InsufficientStorage, type Storage } from "../storage/service.js";

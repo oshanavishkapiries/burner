@@ -1,6 +1,6 @@
 // Colour-coded file and job icons (docs/design-system.md).
 import { Box } from "@mui/material";
-import type { FileKind, JobKind } from "@barner/shared";
+import type { FileKind, JobKind } from "@burner/shared";
 import { brand } from "../theme/tokens.js";
 
 type Kind = FileKind | JobKind | "archive";

@@ -3,7 +3,7 @@ import { promisify } from "node:util";
 import { randomUUID } from "node:crypto";
 import { mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
-import type { MediaInfo, SubtitleRenderSpec } from "@barner/shared";
+import type { MediaInfo, SubtitleRenderSpec } from "@burner/shared";
 import { InsufficientStorage, type Storage } from "../storage/service.js";
 import {
   pairedSubtitle,

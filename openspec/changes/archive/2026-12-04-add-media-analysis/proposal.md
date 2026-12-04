@@ -3,7 +3,7 @@
 ## Why
 
 Every ingested file is only a *candidate* video. Before offering subtitle and burn
-options, Barner must confirm the file is playable and know its streams: resolution
+options, Burner must confirm the file is playable and know its streams: resolution
 (which presets are allowed), HDR/bit depth and interlacing (which filters are
 needed), audio tracks (which to keep) and embedded subtitles (which can be burned).
 

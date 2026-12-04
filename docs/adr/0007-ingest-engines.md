@@ -5,7 +5,7 @@
 
 ## Context
 
-Videos enter Barner by browser upload (multi-GB), plain HTTP(S) links, `.torrent`
+Videos enter Burner by browser upload (multi-GB), plain HTTP(S) links, `.torrent`
 files and magnet links. Torrents and releases often contain archives
 (`.zip`, `.rar`, `.7z`) or several files (season packs).
 

@@ -26,7 +26,7 @@ afterEach(() =>
     .forEach((fn) => fn()),
 );
 function setup({ limit = 500 * GiB, free = 100 * GiB, retention = 7 } = {}) {
-  const root = mkdtempSync(join(tmpdir(), "barner-storage-"));
+  const root = mkdtempSync(join(tmpdir(), "burner-storage-"));
   const path = join(root, "db", "test.sqlite");
   const db = openDatabase(path);
   cleanup.push(() => {

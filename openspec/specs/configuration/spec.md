@@ -2,26 +2,26 @@
 
 ## Purpose
 
-Defines every environment variable Barner reads, its default and validation, and how the application behaves when configuration is missing or invalid. Environment variables are the only configuration surface.
+Defines every environment variable Burner reads, its default and validation, and how the application behaves when configuration is missing or invalid. Environment variables are the only configuration surface.
 
 ## Requirements
 
 ### Requirement: Environment variable catalogue
-Barner SHALL read its configuration only from environment variables (normally via `.env`) and SHALL document each one in `.env.example` with its default and an example.
+Burner SHALL read its configuration only from environment variables (normally via `.env`) and SHALL document each one in `.env.example` with its default and an example.
 
 #### Scenario: Supported variables
 - **WHEN** the application starts
-- **THEN** it reads exactly these settings: `BARNER_EMAIL` (required), `BARNER_PASSCODE` (required), `STORAGE_LIMIT` (required), `PORT` (default `8080`), `PUBLIC_URL` (optional), `SESSION_DAYS` (default `30`), `RETENTION_DAYS` (default `7`, `0` = never delete), `DEFAULT_PRESET` (default `1080p`), `DEFAULT_CODEC` (default `h264`), `MAX_CONCURRENT_BURNS` (default `auto`), `MAX_CONCURRENT_TRANSFERS` (default `3`), `ENCODER_SPEED` (default `auto`), `SLOW_JOB_HOURS` (default `6`), `ALLOW_PRIVATE_LINKS` (default `false`), `LOG_LEVEL` (default `info`), `TZ` (default `UTC`)
+- **THEN** it reads exactly these settings: `BURNER_EMAIL` (required), `BURNER_PASSCODE` (required), `STORAGE_LIMIT` (required), `PORT` (default `8080`), `PUBLIC_URL` (optional), `SESSION_DAYS` (default `30`), `RETENTION_DAYS` (default `7`, `0` = never delete), `DEFAULT_PRESET` (default `1080p`), `DEFAULT_CODEC` (default `h264`), `MAX_CONCURRENT_BURNS` (default `auto`), `MAX_CONCURRENT_TRANSFERS` (default `3`), `ENCODER_SPEED` (default `auto`), `SLOW_JOB_HOURS` (default `6`), `ALLOW_PRIVATE_LINKS` (default `false`), `LOG_LEVEL` (default `info`), `TZ` (default `UTC`)
 
 ### Requirement: Startup validation
-Barner SHALL validate all variables before serving requests and SHALL exit with a non-zero code and a human-readable message naming each invalid or missing variable.
+Burner SHALL validate all variables before serving requests and SHALL exit with a non-zero code and a human-readable message naming each invalid or missing variable.
 
 #### Scenario: Missing required variable
-- **WHEN** the container starts without `BARNER_PASSCODE`
-- **THEN** the process exits and the container log shows `Configuration error: BARNER_PASSCODE is required`
+- **WHEN** the container starts without `BURNER_PASSCODE`
+- **THEN** the process exits and the container log shows `Configuration error: BURNER_PASSCODE is required`
 
 #### Scenario: Passcode too short
-- **WHEN** `BARNER_PASSCODE` has fewer than 8 characters
+- **WHEN** `BURNER_PASSCODE` has fewer than 8 characters
 - **THEN** startup fails with a message stating the minimum length
 
 #### Scenario: Invalid value
@@ -47,7 +47,7 @@ Changing any variable SHALL take effect after the container is restarted and SHA
 - **THEN** new burns preselect 720p
 
 ### Requirement: Secrets are not exposed
-Barner SHALL never return `BARNER_PASSCODE` through any API, page or log line.
+Burner SHALL never return `BURNER_PASSCODE` through any API, page or log line.
 
 #### Scenario: Effective configuration display
 - **WHEN** an authenticated client requests `GET /api/system`

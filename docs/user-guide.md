@@ -1,7 +1,7 @@
-# Barner user guide
+# Burner user guide
 
 You need Docker with the Compose plugin, a browser, and enough free disk for
-your media. Keep the Barner folder and its `.env` file private.
+your media. Keep the Burner folder and its `.env` file private.
 
 ## Linux
 
@@ -10,7 +10,7 @@ your media. Keep the Barner folder and its `.env` file private.
    that requires administrator privileges for Docker, prefix the Docker
    commands in this guide with `sudo`.
    [Docker Engine installation](https://docs.docker.com/engine/install/)
-2. Download or clone the Barner repository and open a terminal in its folder.
+2. Download or clone the Burner repository and open a terminal in its folder.
 3. Run `cp .env.example .env` and follow the configuration and startup steps below.
 
 ## Windows
@@ -29,14 +29,14 @@ your media. Keep the Barner folder and its `.env` file private.
 
 ## Configure and start
 
-1. Open `.env` in a text editor. Enter your own `BARNER_EMAIL`, set a unique
-   `BARNER_PASSCODE` of at least eight characters, and choose a
+1. Open `.env` in a text editor. Enter your own `BURNER_EMAIL`, set a unique
+   `BURNER_PASSCODE` of at least eight characters, and choose a
    `STORAGE_LIMIT` of at least `10GB`. Compose accepts single quotes for a
    literal value containing dollar signs.
 2. Keep the default `PORT=8080` or choose an unused port. To place the data on
-   a separate Linux disk, add `BARNER_DATA=/mnt/bigdisk/barner` to `.env`.
+   a separate Linux disk, add `BURNER_DATA=/mnt/bigdisk/burner` to `.env`.
    Create the directory first and assign it to the container user with
-   `sudo chown 1000:1000 /mnt/bigdisk/barner`.
+   `sudo chown 1000:1000 /mnt/bigdisk/burner`.
 3. Run `docker compose up -d`. The first run may build the image. When the
    container has started, open `http://localhost:8080/` and sign in. For a
    remote install, replace `localhost` with the server's address and use your
@@ -48,27 +48,27 @@ the new environment. Changing the email or passcode ends existing sessions.
 ## Operate and upgrade
 
 - Check status with `docker compose ps` and follow logs with
-  `docker compose logs -f barner`. Press Ctrl+C to exit the log viewer.
+  `docker compose logs -f burner`. Press Ctrl+C to exit the log viewer.
 - Stop with `docker compose stop` and resume with `docker compose up -d`.
 - Back up first, then upgrade a published installation with
   `docker compose pull && docker compose up -d`. For a source installation,
   update the checked-out source and run `docker compose up -d --build`.
-- To add a font, run `docker compose cp MyFont.ttf barner:/data/fonts/` with
-  your TTF or OTF file, then run `docker compose restart barner`.
+- To add a font, run `docker compose cp MyFont.ttf burner:/data/fonts/` with
+  your TTF or OTF file, then run `docker compose restart burner`.
 
 ## Back up and restore
 
 Run these commands from the Compose folder. Keep the backup archives and any
 separate copy of `.env` in private storage.
 
-1. Stop Barner with `docker compose stop barner`.
-2. Run `docker compose run --rm --no-deps -T --user 0 barner tar -C /data -czf - . > barner-data.tar.gz`.
+1. Stop Burner with `docker compose stop burner`.
+2. Run `docker compose run --rm --no-deps -T --user 0 burner tar -C /data -czf - . > burner-data.tar.gz`.
    On Windows use WSL or Command Prompt for binary redirection.
 3. Restart with `docker compose up -d`.
-4. To restore, stop Barner and point it at empty storage. For a named volume,
-   set `COMPOSE_PROJECT_NAME=barner-restored` in `.env` to create a new volume.
-   For a bind mount, choose a new empty `BARNER_DATA` directory. Run
-   `docker compose run --rm --no-deps -T --user 0 barner tar -C /data -xzf - < barner-data.tar.gz`
+4. To restore, stop Burner and point it at empty storage. For a named volume,
+   set `COMPOSE_PROJECT_NAME=burner-restored` in `.env` to create a new volume.
+   For a bind mount, choose a new empty `BURNER_DATA` directory. Run
+   `docker compose run --rm --no-deps -T --user 0 burner tar -C /data -xzf - < burner-data.tar.gz`
    from Bash or Command Prompt, then run `docker compose up -d`.
 
 ## Troubleshoot
@@ -77,7 +77,7 @@ separate copy of `.env` in private storage.
 - If the page will not open, check the port in `.env`, container status, and
   the server firewall. If the logs show a data permissions error, check the
   ownership of your bind mount.
-- If Sinhala shaping is unavailable, inspect `/api/health` on your Barner
+- If Sinhala shaping is unavailable, inspect `/api/health` on your Burner
   origin and check that you are using the supplied image with its bundled fonts.
 - If sign-in is locked, wait for the displayed time. Behind your own proxy,
   clients share the proxy's IP for lockout purposes.
@@ -86,7 +86,7 @@ separate copy of `.env` in private storage.
 
 Plain HTTP sends the passcode unencrypted. For remote access, use a VPN or
 terminate HTTPS at your own reverse proxy and restrict direct access to
-Barner's HTTP port. Check your VPS provider's acceptable-use policy before
+Burner's HTTP port. Check your VPS provider's acceptable-use policy before
 using BitTorrent. Some providers forbid it.
 
 ## Managing files
@@ -97,14 +97,14 @@ Selecting a video name opens its source page.
 
 The **Storage** meter shows used, reserved, and available space. The effective
 limit uses the smaller of `STORAGE_LIMIT` and the disk capacity available to
-Barner after leaving 2 GiB free. Active operations reserve space before writing.
-If a reservation will not fit, Barner reports the amount needed and the space
+Burner after leaving 2 GiB free. Active operations reserve space before writing.
+If a reservation will not fit, Burner reports the amount needed and the space
 available. Existing files stay in the library until you delete them or their
 retention period ends.
 
 Unpinned videos, subtitles, and outputs are eligible for automatic deletion
 `RETENTION_DAYS` days after creation. Set `RETENTION_DAYS=0` to keep those files
-indefinitely. Unpinned previews are eligible after 24 hours. Barner checks at
+indefinitely. Unpinned previews are eligible after 24 hours. Burner checks at
 startup and hourly. Choose **Pin** to keep a file, or **Unpin** to restore its
 countdown from the original creation date. Active jobs protect the files they use.
 
@@ -161,18 +161,18 @@ immediately. Their output files remain in **Files** and follow normal retention.
   you set `ALLOW_PRIVATE_LINKS=true` in your deployment configuration.
 - **Download a torrent.** Paste a magnet link, drop a `.torrent` file, or choose
   **Torrent file**. For a pack, check the files you want in **Choose torrent files**
-  and select **Download** when they fit. Barner stops the torrent when the selected
+  and select **Download** when they fit. Burner stops the torrent when the selected
   files finish and does not seed. Check your VPS provider's BitTorrent policy
   before using torrents.
 - **Extract an archive.** Upload or download ZIP, RAR, or 7z archives. Keep all
-  parts of a multi-volume RAR together in the torrent selection. Barner stores the
+  parts of a multi-volume RAR together in the torrent selection. Burner stores the
   videos and subtitles it finds and skips nested archives. Password-protected
   archives show “This archive is password-protected, which is not supported”.
   To upload a separate subtitle, the upload message directs you to its video's page.
 
 ## Understanding the video page
 
-After ingest, Barner analyzes the video automatically. Select **Open** when
+After ingest, Burner analyzes the video automatically. Select **Open** when
 the “is ready” notification appears, select the video name in **Files**, or use
 **Open video** on the job row in **Jobs**. If the page says **Analyzing video**,
 leave it open. It updates as soon as the analysis finishes.
@@ -180,7 +180,7 @@ leave it open. It updates as soon as the analysis finishes.
 The header shows the filename, size, duration, and resolution. Use **Download**
 to save the source or **Delete** to remove it. **Source** shows the container,
 codec, frame rate, aspect ratios, bit depth, SDR or HDR format, and other video
-properties. **Interlaced (will be deinterlaced)** describes how Barner will
+properties. **Interlaced (will be deinterlaced)** describes how Burner will
 handle an interlaced source during a burn.
 
 **Audio tracks** lists the languages, codecs, channel counts, and layouts.
@@ -189,7 +189,7 @@ handle an interlaced source during a burn.
 associated with the video appear under **Subtitles**.
 
 “The end of this file looks damaged or incomplete. A burn may stop early.” means
-Barner kept the source after the end failed a decode check. If Barner cannot open
+Burner kept the source after the end failed a decode check. If Burner cannot open
 the file, find a video stream, or determine the duration, it removes the source
 and records “This file is not a playable video” in **Jobs**.
 
@@ -201,7 +201,7 @@ drop files onto the card. A successful upload becomes the selected source.
 Choose both the matching `.idx` and `.sub` files together for VobSub.
 
 Text formats include SRT, WebVTT, ASS, SSA, MicroDVD, SubViewer, SBV, SAMI,
-and TTML/DFXP. Barner detects the text encoding and shows the first five cues
+and TTML/DFXP. Burner detects the text encoding and shows the first five cues
 and their times. If the text looks wrong, change **Encoding** to re-read the
 original file. Unicode UTF-8 is a good choice when saving subtitles yourself.
 PGS (`.sup`), VobSub, and embedded bitmap tracks are shown as **Image subtitles**.
@@ -216,7 +216,7 @@ For example, enter `-1500` if the subtitles are 1.5 seconds late. Each new video
 starts with a shift of zero.
 
 To add a font, place its `.ttf` or `.otf` file in the `fonts` folder of your
-Barner data volume (`/data/fonts` inside the container). Restart Barner and
+Burner data volume (`/data/fonts` inside the container). Restart Burner and
 reopen **Advanced** to find its family in **Font**.
 
 ## Burning
@@ -231,7 +231,7 @@ current subtitle source, style, timing, codec, audio, and encoder speed.
 | **720p**       |    1,600 kbps |    720 pixels |
 | **480p**       |      750 kbps |    480 pixels |
 
-Barner offers presets at or below the source height. For video shorter than
+Burner offers presets at or below the source height. For video shorter than
 480 pixels, **Original** keeps the source height and uses a bitrate
 proportional to its pixel count. The MP4 output preserves the display aspect
 ratio and converts HDR to SDR.
@@ -271,7 +271,7 @@ video. If you see **No subtitles in this part — try another start time**,
 choose a section with dialogue.
 
 Use **Download** to save the clip. Each new preview replaces the previous
-preview for that video. Barner removes previews after 24 hours.
+preview for that video. Burner removes previews after 24 hours.
 
 ## Tuning the server
 
@@ -288,7 +288,7 @@ the Sinhala rendering self-check. Tunable settings show **(auto)** or
 - `ENCODER_SPEED=auto` picks the default for each codec. Override it with
   `fastest`, `faster`, `balanced`, or `quality`.
 - `DEFAULT_PRESET` and `DEFAULT_CODEC` control the initial **Output** selection.
-  If the preferred preset is unavailable, Barner selects the highest offered
+  If the preferred preset is unavailable, Burner selects the highest offered
   preset.
 - `SLOW_JOB_HOURS` sets the duration threshold for **Start a long burn?** and
   defaults to 6 hours.

@@ -1,5 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from "fastify";
-import { jobSections, type JobSummary, type LibraryFile } from "@barner/shared";
+import { jobSections, type JobSummary, type LibraryFile } from "@burner/shared";
 import { z } from "zod";
 import type { Storage } from "../storage/service.js";
 import type { Job } from "./repository.js";

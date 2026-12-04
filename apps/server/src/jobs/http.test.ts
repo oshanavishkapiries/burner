@@ -15,12 +15,12 @@ afterEach(async () => {
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
 });
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "barner-job-http-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-job-http-"));
   cleanups.push(() => rm(root, { force: true, recursive: true }));
   const db = openDatabase(":memory:");
   const config = loadConfig({
-    BARNER_EMAIL: "owner@example.test",
-    BARNER_PASSCODE: "fixture-passcode",
+    BURNER_EMAIL: "owner@example.test",
+    BURNER_PASSCODE: "fixture-passcode",
     STORAGE_LIMIT: "10GB",
     LOG_LEVEL: "silent",
   });
@@ -74,7 +74,7 @@ async function fixture() {
   const login = await app.inject({
     method: "POST",
     url: "/api/auth/login",
-    payload: { email: config.BARNER_EMAIL, passcode: config.BARNER_PASSCODE },
+    payload: { email: config.BURNER_EMAIL, passcode: config.BURNER_PASSCODE },
   });
   expect(login.statusCode).toBe(204);
   const headers = {

@@ -18,7 +18,7 @@ import {
   type EncodingSpeed,
   type Health,
   type StorageUsage,
-} from "@barner/shared";
+} from "@burner/shared";
 import type { Api } from "../files/FilesPage.js";
 
 type SystemInfo = {

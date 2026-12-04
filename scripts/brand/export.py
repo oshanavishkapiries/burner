@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Render Barner brand icons from the SVG masters.
+"""Render Burner brand icons from the SVG masters.
 
 Usage: python scripts/brand/export.py   (needs: pip install pillow cairosvg)
 
-Inputs : assets/brand/barner-mark.svg        (detailed mark, >= 48 px)
-         assets/brand/barner-mark-small.svg  (simplified mark, favicons)
+Inputs : assets/brand/burner-mark.svg        (detailed mark, >= 48 px)
+         assets/brand/burner-mark-small.svg  (simplified mark, favicons)
 Outputs: apps/web/public/assets/brand/  (favicon.ico, favicon.svg, PNG icons)
          artifacts/brand/concepts/*.png are downscaled for the repository.
 """
@@ -40,15 +40,15 @@ def on_background(svg: Path, size: int, scale: float, colour: str) -> Image.Imag
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    detailed = SRC / "barner-mark.svg"
-    small = SRC / "barner-mark-small.svg"
+    detailed = SRC / "burner-mark.svg"
+    small = SRC / "burner-mark-small.svg"
 
     # Favicons use the simplified mark so the play button stays visible.
     ico = [render(small, s) for s in (16, 32, 48)]
     ico[-1].save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)],
                  append_images=ico[:-1])
     shutil.copyfile(small, OUT / "favicon.svg")
-    shutil.copyfile(detailed, OUT / "barner-mark.svg")
+    shutil.copyfile(detailed, OUT / "burner-mark.svg")
     render(small, 32).save(OUT / "favicon-32.png", optimize=True)
 
     for size in (192, 512):

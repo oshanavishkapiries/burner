@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { mkdir, realpath, rm, stat } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { type JobKind } from "@barner/shared";
+import { type JobKind } from "@burner/shared";
 import {
   InsufficientStorage,
   Storage,

@@ -28,7 +28,7 @@ import {
   type FileKind,
   type LibraryFile,
   type StorageUsage,
-} from "@barner/shared";
+} from "@burner/shared";
 import { LinkSettings } from "./LinkSettings.js";
 import { KindIcon } from "../../brand/KindIcon.js";
 import { EmptyFilesIllustration } from "../../brand/Illustrations.js";

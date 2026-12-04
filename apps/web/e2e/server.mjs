@@ -12,12 +12,12 @@ import { openDatabase } from "../../server/dist/db.js";
 import { Storage } from "../../server/dist/storage/service.js";
 
 const config = loadConfig({
-  BARNER_EMAIL: "owner@example.test",
-  BARNER_PASSCODE: "fixture-passcode",
+  BURNER_EMAIL: "owner@example.test",
+  BURNER_PASSCODE: "fixture-passcode",
   STORAGE_LIMIT: "10GB",
   LOG_LEVEL: "silent",
 });
-const root = mkdtempSync(join(tmpdir(), "barner-e2e-"));
+const root = mkdtempSync(join(tmpdir(), "burner-e2e-"));
 process.on("exit", () => rmSync(root, { force: true, recursive: true }));
 const fontConfig = join(root, "fonts.conf");
 const fonts = fileURLToPath(new URL("../../../fonts/", import.meta.url));

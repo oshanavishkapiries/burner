@@ -14,7 +14,7 @@ try {
   const health = await checkHealth(join(data, "tmp"));
   const app = await createApp(
     config,
-    openDatabase(join(data, "db/barner.sqlite")),
+    openDatabase(join(data, "db/burner.sqlite")),
     health,
     undefined,
     undefined,
@@ -28,7 +28,7 @@ try {
     });
 } catch (error) {
   console.error(
-    error instanceof Error ? error.message : "Barner failed to start",
+    error instanceof Error ? error.message : "Burner failed to start",
   );
   process.exitCode = 1;
 }

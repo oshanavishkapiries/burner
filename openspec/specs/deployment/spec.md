@@ -2,12 +2,12 @@
 
 ## Purpose
 
-Defines how Barner is packaged and run with Docker, where its data persists, and what the shipped image guarantees about its media toolchain and fonts.
+Defines how Burner is packaged and run with Docker, where its data persists, and what the shipped image guarantees about its media toolchain and fonts.
 
 ## Requirements
 
 ### Requirement: Single-container Docker deployment
-Barner SHALL be distributed as one Docker image and started with the repository's `docker-compose.yml`, serving the web UI and API over plain HTTP on the port given by `PORT`.
+Burner SHALL be distributed as one Docker image and started with the repository's `docker-compose.yml`, serving the web UI and API over plain HTTP on the port given by `PORT`.
 
 #### Scenario: Start with compose
 - **WHEN** a deployer with a valid `.env` runs `docker compose up -d`
@@ -18,21 +18,21 @@ Barner SHALL be distributed as one Docker image and started with the repository'
 - **THEN** Docker restarts the container (`restart: unless-stopped`) without manual action
 
 ### Requirement: Persistent data location
-All persistent state (database, stored files, temporary job data, user fonts) SHALL live under `/data` in the container, mapped to a named Docker volume by default or to a host directory when `BARNER_DATA` is set.
+All persistent state (database, stored files, temporary job data, user fonts) SHALL live under `/data` in the container, mapped to a named Docker volume by default or to a host directory when `BURNER_DATA` is set.
 
 #### Scenario: Data survives re-creation
 - **WHEN** the container is removed and re-created with `docker compose up -d`
 - **THEN** previously stored files, jobs and download links are still present
 
 #### Scenario: Bind mount to a chosen disk
-- **WHEN** `BARNER_DATA=/mnt/bigdisk/barner` is set in `.env` and the stack is started
-- **THEN** all Barner data is written below `/mnt/bigdisk/barner` on the host
+- **WHEN** `BURNER_DATA=/mnt/bigdisk/burner` is set in `.env` and the stack is started
+- **THEN** all Burner data is written below `/mnt/bigdisk/burner` on the host
 
 ### Requirement: Bundled media toolchain
 The image SHALL contain ffmpeg and ffprobe built with libass, HarfBuzz, FriBidi and fontconfig, plus aria2c and 7-Zip, so no host packages other than Docker are required.
 
 #### Scenario: Toolchain present
-- **WHEN** `docker compose exec barner ffmpeg -hide_banner -filters` is run
+- **WHEN** `docker compose exec burner ffmpeg -hide_banner -filters` is run
 - **THEN** the output lists the `subtitles`, `ass`, `overlay`, `zscale` and `tonemap` filters
 
 ### Requirement: Bundled fonts
@@ -54,7 +54,7 @@ The image SHALL include Noto Sans Sinhala, Noto Serif Sinhala, Abhaya Libre, Yal
 - **THEN** `/api/health` reports `sinhalaShaping:false`, the UI shows a persistent warning, and burn and preview jobs are refused with an explanatory error
 
 ### Requirement: Setup user guide
-The repository SHALL contain `docs/user-guide.md` that lets a non-technical person install Docker on Linux or Windows, configure `.env`, start, stop, upgrade, back up and troubleshoot Barner, with no install scripts required.
+The repository SHALL contain `docs/user-guide.md` that lets a non-technical person install Docker on Linux or Windows, configure `.env`, start, stop, upgrade, back up and troubleshoot Burner, with no install scripts required.
 
 #### Scenario: Guide covers both operating systems
 - **WHEN** a reader opens `docs/user-guide.md`

@@ -4,7 +4,7 @@
 
 This is the product's core: turning a video plus a styled subtitle into an MP4 with
 subtitles burned in, at the owner's fixed quality presets, efficiently on whatever
-machine Barner runs on — with a quick preview first so hours of encoding are never
+machine Burner runs on — with a quick preview first so hours of encoding are never
 wasted on broken text or wrong timing.
 
 ## What Changes
@@ -24,7 +24,7 @@ wasted on broken text or wrong timing.
 
 ### New Capabilities
 - `burn-jobs`: Starting burns from the Video page, estimates, validation, the burn job's progress, output verification and registration.
-- `encoding-profiles`: The exact output formats Barner produces: presets, codecs, bitrates, audio, container and source-normalisation rules.
+- `encoding-profiles`: The exact output formats Burner produces: presets, codecs, bitrates, audio, container and source-normalisation rules.
 - `burn-preview`: Short burned preview clips for checking subtitles before a full burn.
 - `resource-tuning`: Detecting the machine's resources and tuning parallelism, threads, encoder speed and time estimates to them.
 

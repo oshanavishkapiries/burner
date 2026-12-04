@@ -1,9 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
-import type { LibraryFile } from "@barner/shared";
+import type { LibraryFile } from "@burner/shared";
 
 test.skip(
-  Boolean(process.env.BARNER_E2E_URL),
+  Boolean(process.env.BURNER_E2E_URL),
   "The Files tests use the local fixture library",
 );
 

@@ -1,4 +1,4 @@
-// Barner colour tokens — Google-blue Material 3 scheme.
+// Burner colour tokens — Google-blue Material 3 scheme.
 // Documented in docs/design-system.md and ADR 0013.
 
 /** Brand accents for the logo, file icons and illustrations (same in both schemes). */

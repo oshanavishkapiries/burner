@@ -2,7 +2,7 @@ import chardet from "chardet";
 import iconv from "iconv-lite";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
 import { extname } from "node:path";
-import type { SubtitleCue } from "@barner/shared";
+import type { SubtitleCue } from "@burner/shared";
 
 export const noCues = "No subtitles found in this file";
 export const unsupported =

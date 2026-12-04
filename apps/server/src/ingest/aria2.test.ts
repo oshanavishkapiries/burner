@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { Aria2 } from "./aria2.js";
 
 it("restarts aria2 after its process is killed", async () => {
-  const root = await mkdtemp(join(tmpdir(), "barner-aria2-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-aria2-"));
   const engine = new Aria2(join(root, "jobs"));
   try {
     expect(await engine.call("getVersion")).toMatchObject({

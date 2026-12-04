@@ -1,24 +1,24 @@
-// Records a walkthrough of a running Barner instance (upload, subtitles, preview, burn).
-// Usage: BARNER_URL=http://localhost:8080 BARNER_EMAIL=... BARNER_PASSCODE=... \
-//        BARNER_CHROMIUM=/usr/bin/google-chrome node scripts/demo/record.mjs <out-dir>
+// Records a walkthrough of a running Burner instance (upload, subtitles, preview, burn).
+// Usage: BURNER_URL=http://localhost:8080 BURNER_EMAIL=... BURNER_PASSCODE=... \
+//        BURNER_CHROMIUM=/usr/bin/google-chrome node scripts/demo/record.mjs <out-dir>
 import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const url = process.env.BARNER_URL ?? "http://localhost:8080";
+const url = process.env.BURNER_URL ?? "http://localhost:8080";
 const out = process.argv[2] ?? "docs/media";
 mkdirSync(out, { recursive: true });
-const work = mkdtempSync(join(tmpdir(), "barner-demo-"));
+const work = mkdtempSync(join(tmpdir(), "burner-demo-"));
 const source = join(work, "Sample movie.mkv");
 const srt = join(work, "Sinhala.srt");
 execFileSync("ffmpeg", ["-v", "error", "-f", "lavfi", "-i", "testsrc2=s=1920x1080:r=24",
   "-vf", "drawbox=x=0:y=750:w=iw:h=330:color=black:t=fill", "-t", "10", "-c:v", "libx264",
   "-preset", "veryfast", "-g", "24", source]);
-writeFileSync(srt, "1\n00:00:01,000 --> 00:00:04,000\nසිංහල උපසිරැසි\n\n2\n00:00:05,000 --> 00:00:09,000\nBarner burns subtitles into your video\n");
+writeFileSync(srt, "1\n00:00:01,000 --> 00:00:04,000\nසිංහල උපසිරැසි\n\n2\n00:00:05,000 --> 00:00:09,000\nBurner burns subtitles into your video\n");
 
-const browser = await chromium.launch({ executablePath: process.env.BARNER_CHROMIUM });
+const browser = await chromium.launch({ executablePath: process.env.BURNER_CHROMIUM });
 const context = await browser.newContext({
   viewport: { width: 1280, height: 720 },
   recordVideo: { dir: work, size: { width: 1280, height: 720 } },
@@ -27,8 +27,8 @@ const page = await context.newPage();
 const pause = (ms) => page.waitForTimeout(ms);
 await page.goto(url);
 await pause(1500);
-await page.getByLabel("E-mail").fill(process.env.BARNER_EMAIL);
-await page.getByLabel("Passcode", { exact: true }).fill(process.env.BARNER_PASSCODE);
+await page.getByLabel("E-mail").fill(process.env.BURNER_EMAIL);
+await page.getByLabel("Passcode", { exact: true }).fill(process.env.BURNER_PASSCODE);
 await pause(600);
 await page.getByRole("button", { name: "Sign in" }).click();
 await page.getByLabel("Video or link").waitFor();

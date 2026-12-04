@@ -5,7 +5,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@barner/shared": new URL(
+      "@burner/shared": new URL(
         "./packages/shared/src/index.ts",
         import.meta.url,
       ).pathname,

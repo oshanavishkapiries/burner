@@ -5,7 +5,7 @@
 
 ## Context
 
-Barner may run on anything from a 2-vCPU VPS to a 32-core server. Encoding speed,
+Burner may run on anything from a 2-vCPU VPS to a 32-core server. Encoding speed,
 safe parallelism and ETA all depend on the hardware actually available to the
 container.
 

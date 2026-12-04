@@ -5,7 +5,7 @@
 
 ## Context
 
-Today all files live on the machine running Barner. Later the owner wants other
+Today all files live on the machine running Burner. Later the owner wants other
 backends (e.g. S3, Google Drive) and to move files between them. Movies are huge,
 so running out of disk mid-operation is a real failure mode.
 
@@ -18,7 +18,7 @@ so running out of disk mid-operation is a real failure mode.
   cross-adapter transfer can be added without schema changes.
 - **One storage limit:** `STORAGE_LIMIT` (e.g. `500GB`, required). The effective
   budget is `min(STORAGE_LIMIT, used + real free disk − 2 GB safety margin)`.
-  Everything Barner writes counts: sources, subtitles, previews, outputs, temp
+  Everything Burner writes counts: sources, subtitles, previews, outputs, temp
   job files and partial downloads. There are no per-category sub-limits.
 - **Reservations:** before a write-heavy operation starts, it reserves its expected
   size (known download size, archive uncompressed size, or burn estimate =

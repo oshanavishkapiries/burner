@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Adapts Barner to the machine it runs on by detecting the resources available to the container and deriving parallelism, threads, encoder speed and time estimates, while letting the owner override each value.
+Adapts Burner to the machine it runs on by detecting the resources available to the container and deriving parallelism, threads, encoder speed and time estimates, while letting the owner override each value.
 
 ## Requirements
 
@@ -39,7 +39,7 @@ With `ENCODER_SPEED=auto`, the default H.264 speed SHALL be "Fastest" for up to 
 On first start, and whenever the detected CPU count changes, the system SHALL run a benchmark of at most 60 seconds measuring encoding speed for each codec and speed setting in use, and SHALL use it for time estimates; burns SHALL NOT start until the benchmark finishes.
 
 #### Scenario: First start
-- **WHEN** Barner starts for the first time
+- **WHEN** Burner starts for the first time
 - **THEN** the System panel shows "Measuring server speed…" and then the measured speeds
 
 ### Requirement: Slow-job confirmation

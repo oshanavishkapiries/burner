@@ -11,7 +11,7 @@ The web app SHALL follow Google's Material Design 3 visual language — colour r
 
 #### Scenario: No external requests
 - **WHEN** the app is loaded with browser devtools recording network traffic
-- **THEN** every request goes to the Barner origin
+- **THEN** every request goes to the Burner origin
 
 #### Scenario: Sinhala text renders
 - **WHEN** a file name or subtitle text containing Sinhala (e.g. "ශ්‍රී ලංකාව") is displayed anywhere in the UI
@@ -25,14 +25,14 @@ The web app SHALL use the light or dark colour scheme according to the operating
 - **THEN** the app renders the dark scheme without a reload
 
 ### Requirement: Minimal navigation
-The app SHALL provide exactly three top-level destinations — Home, Jobs, Files — in a top app bar with the Barner logo (linking Home) and an account menu containing "Log out".
+The app SHALL provide exactly three top-level destinations — Home, Jobs, Files — in a top app bar with the Burner logo (linking Home) and an account menu containing "Log out".
 
 #### Scenario: Navigate to Jobs
 - **WHEN** the user selects "Jobs" in the app bar
 - **THEN** the Jobs page opens at `/jobs` and the Jobs item shows as active
 
 ### Requirement: Google-like Home page
-The Home page SHALL centre the Barner logo and a single large, fully rounded input box that accepts a dropped file, a pasted link or a pasted magnet, with secondary chips for "Upload file" and "Torrent file" beneath it, and nothing else above the fold except a compact recent-jobs list once jobs exist.
+The Home page SHALL centre the Burner logo and a single large, fully rounded input box that accepts a dropped file, a pasted link or a pasted magnet, with secondary chips for "Upload file" and "Torrent file" beneath it, and nothing else above the fold except a compact recent-jobs list once jobs exist.
 
 #### Scenario: First visit
 - **WHEN** a logged-in user with no jobs opens Home

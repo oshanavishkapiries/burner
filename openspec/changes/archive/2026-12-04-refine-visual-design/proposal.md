@@ -11,7 +11,7 @@ friendly illustrations.
 
 ## What Changes
 
-- **Brand:** an original Barner logo mark in the Google product-icon style
+- **Brand:** an original Burner logo mark in the Google product-icon style
   (flat, geometric, four Google colours), a wordmark, favicon, app icons and a web
   manifest. Concepts are generated with Codex image generation and finished
   (cleaned, vectorised, exported to every size) with Python tooling.

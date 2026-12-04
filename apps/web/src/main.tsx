@@ -37,13 +37,13 @@ import {
   Typography,
   useMediaQuery,
 } from "@mui/material";
-import type { Health, JobSummary } from "@barner/shared";
+import type { Health, JobSummary } from "@burner/shared";
 import { FilesPage, type Api } from "./pages/files/FilesPage.js";
 import { JobsPage, RecentJobs } from "./pages/jobs/JobsPage.js";
 import { TorrentSelection } from "./pages/ingest/TorrentSelection.js";
 import { uploadFile } from "./pages/ingest/uploads.js";
 import { VideoPage } from "./pages/files/VideoPage.js";
-import { barnerTheme } from "./theme/theme.js";
+import { burnerTheme } from "./theme/theme.js";
 import { Logo } from "./brand/Logo.js";
 import { NotFoundIllustration, SignInIllustration } from "./brand/Illustrations.js";
 
@@ -106,7 +106,7 @@ function VideoReadyNotice({ api }: { api: Api }) {
 
 function App() {
   const dark = useMediaQuery("(prefers-color-scheme: dark)", { noSsr: true });
-  const theme = useMemo(() => barnerTheme(dark), [dark]);
+  const theme = useMemo(() => burnerTheme(dark), [dark]);
   const [authenticated, setAuthenticated] = useState<boolean>();
   const [health, setHealth] = useState<Health>();
   const [offline, setOffline] = useState(false);
@@ -275,7 +275,7 @@ function App() {
         </Alert>
       )}
       {authenticated === undefined ? (
-        <LinearProgress aria-label="Loading Barner" />
+        <LinearProgress aria-label="Loading Burner" />
       ) : (
         <Routes>
           <Route
@@ -411,7 +411,7 @@ function Login({
             Sign in
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            to continue to Barner
+            to continue to Burner
           </Typography>
         </Box>
         <TextField

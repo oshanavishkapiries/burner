@@ -5,7 +5,7 @@
 
 ## Context
 
-Barner is deployed by non-technical people, mostly on a Linux VPS, sometimes on a
+Burner is deployed by non-technical people, mostly on a Linux VPS, sometimes on a
 Windows machine. It depends on native tools (ffmpeg with libass/HarfBuzz, aria2,
 7-Zip, fonts) whose versions and build flags matter for correctness (e.g. Sinhala
 text shaping). The owner wants no unnecessary code in the repository.
@@ -13,7 +13,7 @@ text shaping). The owner wants no unnecessary code in the repository.
 ## Decision
 
 - Ship **one Docker image** and a `docker-compose.yml`. Docker is the only
-  supported way to run Barner.
+  supported way to run Burner.
 - The container listens on a single HTTP port set by `PORT` (default `8080`).
 - **No reverse proxy** (Nginx/Caddy) and **no TLS** are bundled. HTTPS is the
   deployer's choice and is documented as optional.
@@ -21,8 +21,8 @@ text shaping). The owner wants no unnecessary code in the repository.
   installing Docker (Linux / Windows), copying `.env.example` to `.env`,
   `docker compose up -d`, upgrading, backing up, and troubleshooting.
 - All persistent state lives under `/data` in the container. The compose file maps
-  it with `${BARNER_DATA:-barner-data}:/data`, so the default is a named Docker
-  volume, and setting `BARNER_DATA=/path/on/host` turns it into a bind mount
+  it with `${BURNER_DATA:-burner-data}:/data`, so the default is a named Docker
+  volume, and setting `BURNER_DATA=/path/on/host` turns it into a bind mount
   (needed when the VPS root disk is small and a larger disk is mounted elsewhere).
 - No CPU/memory limits are set in the compose file, so the container sees the
   host's real resources (see ADR 0010).

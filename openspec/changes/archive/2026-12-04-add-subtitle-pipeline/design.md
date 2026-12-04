@@ -63,7 +63,7 @@ Subtitles card: list of options (uploaded, companion, embedded) as radio list;
 drop zone; for text sources an info row (format · encoding [change] · N cues ·
 skipped count) and first five cues; warnings as MUI `Alert`. "Advanced" is an MUI
 `Accordion` with the style controls and timing-shift field (ms with ± buttons).
-Last style stored in `localStorage` key `barner.style.v1`.
+Last style stored in `localStorage` key `burner.style.v1`.
 
 ## Risks / Trade-offs
 

@@ -61,7 +61,7 @@ it("captures exactly the last 200 stderr lines and preserves the command", async
 });
 
 it("maps a corrupt input failure to a readable reason and retains ffmpeg diagnostics", async () => {
-  const directory = await mkdtemp(join(tmpdir(), "barner-corrupt-"));
+  const directory = await mkdtemp(join(tmpdir(), "burner-corrupt-"));
   try {
     await writeFile(join(directory, "damaged.mp4"), "truncated video");
     await expect(

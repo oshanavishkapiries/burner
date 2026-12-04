@@ -45,7 +45,7 @@ test("dropping two files creates two transfer jobs", async ({ page }) => {
 test("resumes a throttled upload after reload at the confirmed offset", async ({ page }) => {
   test.setTimeout(120_000);
   await login(page);
-  const directory = await mkdtemp(join(tmpdir(), "barner-e2e-ingest-"));
+  const directory = await mkdtemp(join(tmpdir(), "burner-e2e-ingest-"));
   const path = join(directory, "resume-fixture.mp4");
   const media = await readFile(new URL("../../../fixtures/generated/stereo.mp4", import.meta.url));
   const padding = Buffer.alloc(8);

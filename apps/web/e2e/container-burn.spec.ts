@@ -12,9 +12,9 @@ const ffmpeg = (...args: string[]) =>
 test("container flow uploads, previews, burns 720p and resumes a tokenised download", async ({
   page,
 }) => {
-  test.skip(!process.env.BARNER_E2E_URL, "Requires the built Docker container");
+  test.skip(!process.env.BURNER_E2E_URL, "Requires the built Docker container");
   test.setTimeout(180_000);
-  const dir = mkdtempSync(join(tmpdir(), "barner-container-e2e-"));
+  const dir = mkdtempSync(join(tmpdir(), "burner-container-e2e-"));
   try {
     const source = join(dir, "Sinhala sample.mkv");
     const srt = join(dir, "Sinhala.srt");

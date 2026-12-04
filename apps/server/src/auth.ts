@@ -1,10 +1,10 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type Database from "better-sqlite3";
-import { loginSchema } from "@barner/shared";
+import { loginSchema } from "@burner/shared";
 import type { Config } from "./config.js";
 
-const cookie = "barner_session";
+const cookie = "burner_session";
 const windowMs = 15 * 60_000;
 const digest = (value: string) => createHash("sha256").update(value).digest();
 const hash = (value: string) => digest(value).toString("hex");
@@ -15,8 +15,8 @@ export function registerAuth(
   config: Config,
   now: () => number,
 ) {
-  const fingerprint = hash(config.BARNER_EMAIL + "\0" + config.BARNER_PASSCODE);
-  const passcode = digest(config.BARNER_PASSCODE);
+  const fingerprint = hash(config.BURNER_EMAIL + "\0" + config.BURNER_PASSCODE);
+  const passcode = digest(config.BURNER_PASSCODE);
   const session = db.prepare(
     "SELECT 1 FROM sessions WHERE id_hash = ? AND cred_fingerprint = ? AND expires_at > ?",
   );
@@ -76,7 +76,7 @@ export function registerAuth(
     if (
       !input.success ||
       !passcodeMatches ||
-      input.data.email.trim().toLowerCase() !== config.BARNER_EMAIL
+      input.data.email.trim().toLowerCase() !== config.BURNER_EMAIL
     ) {
       const active = failure && failure.locked_until === 0;
       const count = active ? failure.count + 1 : 1;

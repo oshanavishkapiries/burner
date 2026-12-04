@@ -68,7 +68,7 @@ Live updates via the SSE stream `/api/events` (introduced here: `file.*` and
 
 ## Risks / Trade-offs
 
-- [Statfs free space includes non-Barner usage that changes over time] → budget is
+- [Statfs free space includes non-Burner usage that changes over time] → budget is
   recomputed on every reservation and on each `/api/storage` call.
 - [Token stored encrypted rather than only hashed] → needed so the owner can copy the
   link at any time; compromise of `/data` already exposes the files themselves.

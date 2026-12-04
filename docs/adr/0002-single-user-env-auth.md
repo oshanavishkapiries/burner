@@ -5,14 +5,14 @@
 
 ## Context
 
-Barner has exactly one user, the person who deployed it. Earlier ideas (first-run
+Burner has exactly one user, the person who deployed it. Earlier ideas (first-run
 sign-up, security-question password recovery) were rejected: sign-up on a public
 VPS can be hijacked by whoever opens the page first, and security questions with
 fuzzy matching are both weak and require storing answers reversibly.
 
 ## Decision
 
-- Credentials are `BARNER_EMAIL` and `BARNER_PASSCODE` in `.env`. The app refuses to
+- Credentials are `BURNER_EMAIL` and `BURNER_PASSCODE` in `.env`. The app refuses to
   start if either is missing or the passcode is shorter than 8 characters.
 - No sign-up, no password reset, no user management. To change credentials, edit
   `.env` and restart. A credential change invalidates every existing session.

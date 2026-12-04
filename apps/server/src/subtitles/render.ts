@@ -5,7 +5,7 @@ import {
   type MediaInfo,
   type SubtitleCue,
   type SubtitleRenderSpec,
-} from "@barner/shared";
+} from "@burner/shared";
 import {
   readTextSource,
   stagePair,

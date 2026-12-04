@@ -9,7 +9,7 @@ import {
   encodingSpeeds,
   type EncodingCodec,
   type EncodingSpeed,
-} from "@barner/shared";
+} from "@burner/shared";
 import type { ResourceTuning } from "./resources.js";
 
 const execute = promisify(execFile);

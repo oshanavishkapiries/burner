@@ -32,7 +32,7 @@ function installKey(root: string) {
   if (secret.length !== 32)
     throw new Error("Invalid download-link installation secret");
   return Buffer.from(
-    hkdfSync("sha256", secret, "", "barner download links", 32),
+    hkdfSync("sha256", secret, "", "burner download links", 32),
   );
 }
 

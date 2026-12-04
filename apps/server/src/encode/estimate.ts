@@ -3,7 +3,7 @@ import type {
   EncodingCodec,
   EncodingSpeed,
   MediaInfo,
-} from "@barner/shared";
+} from "@burner/shared";
 import {
   audioBitrate,
   selectedAudio,

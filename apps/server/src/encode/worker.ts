@@ -6,7 +6,7 @@ import type {
   Health,
   MediaInfo,
   SubtitleRenderSpec,
-} from "@barner/shared";
+} from "@burner/shared";
 import { buildCommand, availablePresets, outputName } from "./buildCommand.js";
 import {
   outputBytes,

@@ -21,7 +21,7 @@ afterEach(async () => {
 });
 
 async function fixture() {
-  const root = await mkdtemp(join(tmpdir(), "barner-torrent-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-torrent-"));
   cleanups.push(() => rm(root, { force: true, recursive: true }));
   const db = openDatabase(":memory:");
   cleanups.push(() => db.close());

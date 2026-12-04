@@ -7,7 +7,7 @@ Protects the platform with a single owner account whose e-mail and passcode come
 ## ADDED Requirements
 
 ### Requirement: Login with configured credentials
-The system SHALL authenticate a login request only when the e-mail matches `BARNER_EMAIL` (case-insensitive, trimmed) and the passcode matches `BARNER_PASSCODE` exactly, using a constant-time comparison.
+The system SHALL authenticate a login request only when the e-mail matches `BURNER_EMAIL` (case-insensitive, trimmed) and the passcode matches `BURNER_PASSCODE` exactly, using a constant-time comparison.
 
 #### Scenario: Correct credentials
 - **WHEN** the user submits the configured e-mail and passcode
@@ -29,10 +29,10 @@ A successful login SHALL create a server-side session referenced by a random ide
 - **THEN** it is treated as unauthenticated and the UI redirects to login
 
 ### Requirement: Credential change invalidates sessions
-Sessions SHALL be bound to the credentials that created them, so that changing `BARNER_EMAIL` or `BARNER_PASSCODE` and restarting invalidates all existing sessions.
+Sessions SHALL be bound to the credentials that created them, so that changing `BURNER_EMAIL` or `BURNER_PASSCODE` and restarting invalidates all existing sessions.
 
 #### Scenario: Passcode rotated
-- **WHEN** the deployer changes `BARNER_PASSCODE` and restarts the container
+- **WHEN** the deployer changes `BURNER_PASSCODE` and restarts the container
 - **THEN** every previously logged-in browser is sent to the login page on its next request
 
 ### Requirement: Logout

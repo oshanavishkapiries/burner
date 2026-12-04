@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { Readable } from "node:stream";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { defaultSubtitleStyle, type MediaInfo } from "@barner/shared";
+import { defaultSubtitleStyle, type MediaInfo } from "@burner/shared";
 import { createApp } from "../app.js";
 import { loadConfig } from "../config.js";
 import { openDatabase } from "../db.js";
@@ -39,7 +39,7 @@ const gib = 1024 ** 3;
 let actualFree = 100 * gib;
 
 beforeAll(async () => {
-  root = await mkdtemp(join(tmpdir(), "barner-encode-fixtures-"));
+  root = await mkdtemp(join(tmpdir(), "burner-encode-fixtures-"));
   film = join(root, "Movie.mp4");
   ffmpeg(
     "-f",
@@ -90,8 +90,8 @@ async function fixture({
     Date.now(),
   );
   const config = loadConfig({
-    BARNER_EMAIL: "owner@example.test",
-    BARNER_PASSCODE: "fixture-passcode",
+    BURNER_EMAIL: "owner@example.test",
+    BURNER_PASSCODE: "fixture-passcode",
     STORAGE_LIMIT: "10GB",
     ENCODER_THREADS: "2",
     MAX_CONCURRENT_BURNS: "1",
@@ -141,7 +141,7 @@ async function fixture({
   const login = await app.inject({
     method: "POST",
     url: "/api/auth/login",
-    payload: { email: config.BARNER_EMAIL, passcode: config.BARNER_PASSCODE },
+    payload: { email: config.BURNER_EMAIL, passcode: config.BURNER_PASSCODE },
   });
   const [cookie] = login.cookies;
   const cookies = { [cookie.name]: cookie.value };

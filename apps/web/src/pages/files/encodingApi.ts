@@ -6,7 +6,7 @@ import type {
   JobState,
   LibraryFile,
   SubtitleRenderSpec,
-} from "@barner/shared";
+} from "@burner/shared";
 import type { Api } from "./FilesPage.js";
 
 export type EncodingRequest = {

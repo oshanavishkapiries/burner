@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { JobSummary, LibraryFile } from "@barner/shared";
+import type { JobSummary, LibraryFile } from "@burner/shared";
 
 const fixtures = new URL("../../../fixtures/generated/", import.meta.url);
 const sourceNames = {
@@ -17,7 +17,7 @@ let hdVideo: Buffer;
 test.setTimeout(120_000);
 
 test.beforeAll(async () => {
-  const directory = await mkdtemp(join(tmpdir(), "barner-ui-fixture-"));
+  const directory = await mkdtemp(join(tmpdir(), "burner-ui-fixture-"));
   const file = join(directory, "hd.mkv");
   try {
     execFileSync(process.env.FFMPEG ?? "ffmpeg", [

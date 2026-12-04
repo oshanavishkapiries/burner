@@ -2,7 +2,7 @@
 
 ## 1. Brand
 - [x] 1.1 Generate logo concepts with Codex image generation into `artifacts/brand/concepts/`
-- [x] 1.2 Redraw the chosen concept as `assets/brand/barner-mark.svg`
+- [x] 1.2 Redraw the chosen concept as `assets/brand/burner-mark.svg`
 - [x] 1.3 `scripts/brand/export.py` renders favicon.ico, PNG icons (16–512), maskable and Apple touch icons
 - [x] 1.4 `index.html` links favicon, icons, `manifest.webmanifest` and `theme-color` for light and dark
 - [x] 1.5 `BrandMark` / `Logo` components replace the placeholder logo

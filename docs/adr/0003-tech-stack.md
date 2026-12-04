@@ -16,7 +16,7 @@ the frontend and minimal code overall.
   - `apps/server` — Fastify API, job scheduler, storage layer, process runners.
   - `apps/web` — React + Vite SPA, built to static files and served by the server.
   - `packages/shared` — shared types and API schemas (zod).
-- **Database:** SQLite (via `better-sqlite3`) in WAL mode at `/data/db/barner.sqlite`,
+- **Database:** SQLite (via `better-sqlite3`) in WAL mode at `/data/db/burner.sqlite`,
   with versioned SQL migrations run at startup. No Redis/Postgres.
 - **Validation:** zod schemas shared by server and web.
 - **Testing:** Vitest for unit/integration; Playwright for a small set of end-to-end

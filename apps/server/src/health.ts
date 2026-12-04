@@ -4,7 +4,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { Health } from "@barner/shared";
+import type { Health } from "@burner/shared";
 
 const execute = promisify(execFile);
 const sample = `[Script Info]
@@ -106,7 +106,7 @@ export async function subtitleFonts(
   userFonts = "/data/fonts",
 ): Promise<string[]> {
   const directories = [
-    "/usr/share/fonts/barner",
+    "/usr/share/fonts/burner",
     fileURLToPath(new URL("../../../fonts/", import.meta.url)),
     userFonts,
   ];

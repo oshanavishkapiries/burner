@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import type Database from "better-sqlite3";
-import type { Health } from "@barner/shared";
+import type { Health } from "@burner/shared";
 import { subtitleFonts } from "./health.js";
 import { registerAuth } from "./auth.js";
 import { Storage } from "./storage/service.js";
@@ -121,8 +121,8 @@ export async function createApp(
     families: await subtitleFonts(storage.fontsPath),
   }));
   app.get("/api/system", async () => {
-    const { BARNER_PASSCODE, ...visible } = config;
-    void BARNER_PASSCODE;
+    const { BURNER_PASSCODE, ...visible } = config;
+    void BURNER_PASSCODE;
     return {
       ...visible,
       PUBLIC_URL: visible.PUBLIC_URL ?? null,

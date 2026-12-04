@@ -16,8 +16,8 @@ const units: Record<string, number> = {
   TB: 1024 ** 4,
 };
 export const envSchema = z.object({
-  BARNER_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
-  BARNER_PASSCODE: z.string().min(8, "must have at least 8 characters"),
+  BURNER_EMAIL: z.string().trim().toLowerCase().pipe(z.email()),
+  BURNER_PASSCODE: z.string().min(8, "must have at least 8 characters"),
   STORAGE_LIMIT: z
     .string()
     .trim()
@@ -89,9 +89,9 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
     const value = env[key];
     if (value === undefined || value === "") return `${key} is required`;
     const received =
-      key === "BARNER_PASSCODE"
+      key === "BURNER_PASSCODE"
         ? ""
-        : ` (received ${JSON.stringify(value).replaceAll(env.BARNER_PASSCODE || "\0", "[redacted]")})`;
+        : ` (received ${JSON.stringify(value).replaceAll(env.BURNER_PASSCODE || "\0", "[redacted]")})`;
     return `${key} ${issue.message}${received}`;
   });
   throw new Error(`Configuration error: ${errors.join("\n")}`);

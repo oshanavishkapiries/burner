@@ -10,7 +10,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import type { LibraryFile } from "@barner/shared";
+import type { LibraryFile } from "@burner/shared";
 
 function localTime(time: number | null | undefined) {
   if (time == null) return "";

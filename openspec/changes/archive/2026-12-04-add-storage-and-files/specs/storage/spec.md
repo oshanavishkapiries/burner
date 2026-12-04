@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Stores every file Barner keeps behind a storage-adapter abstraction, enforces one global storage budget with up-front reservations so operations never run out of space midway, and removes files according to retention rules.
+Stores every file Burner keeps behind a storage-adapter abstraction, enforces one global storage budget with up-front reservations so operations never run out of space midway, and removes files according to retention rules.
 
 ## ADDED Requirements
 
@@ -25,10 +25,10 @@ Each stored file SHALL have exactly one kind: `video`, `subtitle`, `preview` or 
 - **THEN** the output record references the source video it was made from
 
 ### Requirement: Single storage budget
-The effective budget SHALL be the smaller of `STORAGE_LIMIT` and (bytes currently used by Barner + real free bytes on the `/data` filesystem − 2 GiB), and SHALL count all stored files, temporary job data, partial downloads and active reservations.
+The effective budget SHALL be the smaller of `STORAGE_LIMIT` and (bytes currently used by Burner + real free bytes on the `/data` filesystem − 2 GiB), and SHALL count all stored files, temporary job data, partial downloads and active reservations.
 
 #### Scenario: Disk smaller than limit
-- **WHEN** `STORAGE_LIMIT=500GB` but the disk has only 100 GiB free and Barner uses nothing
+- **WHEN** `STORAGE_LIMIT=500GB` but the disk has only 100 GiB free and Burner uses nothing
 - **THEN** the reported available space is 98 GiB
 
 #### Scenario: Usage report
@@ -79,6 +79,6 @@ At startup the system SHALL delete orphaned temporary data that belongs to no ac
 - **WHEN** the container restarts and `/data/tmp/jobs/<id>` exists for a job that is completed
 - **THEN** the folder is deleted during startup
 
-#### Scenario: Data deleted outside Barner
+#### Scenario: Data deleted outside Burner
 - **WHEN** a stored file was removed from disk manually
 - **THEN** the Files page shows it as "Missing" with only a Delete action

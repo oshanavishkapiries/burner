@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 
-const external = process.env.BARNER_E2E_URL;
+const external = process.env.BURNER_E2E_URL;
 const baseURL = external ?? "http://127.0.0.1:18435";
 export default defineConfig({
   testDir: "./e2e",
@@ -18,7 +18,7 @@ export default defineConfig({
     browserName: "chromium",
     colorScheme: "light",
     viewport: { width: 1280, height: 800 },
-    launchOptions: { executablePath: process.env.BARNER_CHROMIUM },
+    launchOptions: { executablePath: process.env.BURNER_CHROMIUM },
   },
   webServer: external
     ? undefined

@@ -9,8 +9,8 @@ import { createApp } from "./app.js";
 import { checkShaping } from "./health.js";
 
 const env = {
-  BARNER_EMAIL: "owner@example.test",
-  BARNER_PASSCODE: "fixture-passcode",
+  BURNER_EMAIL: "owner@example.test",
+  BURNER_PASSCODE: "fixture-passcode",
   STORAGE_LIMIT: "500gb",
   LOG_LEVEL: "silent",
 };
@@ -23,10 +23,10 @@ afterEach(async () => {
 describe("configuration", () => {
   it.each([
     [
-      { BARNER_PASSCODE: undefined },
-      /Configuration error: BARNER_PASSCODE is required/,
+      { BURNER_PASSCODE: undefined },
+      /Configuration error: BURNER_PASSCODE is required/,
     ],
-    [{ BARNER_PASSCODE: "short" }, /at least 8 characters/],
+    [{ BURNER_PASSCODE: "short" }, /at least 8 characters/],
     [
       { DEFAULT_PRESET: "4k", SESSION_DAYS: "abc" },
       /SESSION_DAYS.*abc[\s\S]*DEFAULT_PRESET.*4k/,
@@ -53,7 +53,7 @@ describe("configuration", () => {
 });
 
 it("applies migrations once, enables WAL and foreign keys, and reopens existing state", () => {
-  const temp = mkdtempSync(join(tmpdir(), "barner-db-"));
+  const temp = mkdtempSync(join(tmpdir(), "burner-db-"));
   cleanup.push(() => rmSync(temp, { recursive: true, force: true }));
   const path = join(temp, "db.sqlite");
   const first = openDatabase(path);
@@ -85,7 +85,7 @@ async function fixture(path = ":memory:", overrides = {}) {
   let time = Date.now();
   const config = loadConfig({ ...env, ...overrides });
   const db = openDatabase(path);
-  const root = mkdtempSync(join(tmpdir(), "barner-foundation-"));
+  const root = mkdtempSync(join(tmpdir(), "burner-foundation-"));
   cleanup.push(() => rmSync(root, { force: true, recursive: true }));
   const now = () => time;
   const app = await createApp(
@@ -96,7 +96,7 @@ async function fixture(path = ":memory:", overrides = {}) {
     new Storage(db, root, config.STORAGE_LIMIT, config.RETENTION_DAYS, { now }),
   );
   cleanup.push(() => app.close());
-  const login = (passcode = env.BARNER_PASSCODE, remoteAddress = "192.0.2.1") =>
+  const login = (passcode = env.BURNER_PASSCODE, remoteAddress = "192.0.2.1") =>
     app.inject({
       method: "POST",
       url: "/api/auth/login",
@@ -134,8 +134,8 @@ it("sets a persistent session, rejects wrong credentials, and omits the passcode
     STORAGE_LIMIT: 536870912000,
     SESSION_DAYS: 30,
   });
-  expect(response.body).not.toContain(env.BARNER_PASSCODE);
-  expect(response.json()).not.toHaveProperty("BARNER_PASSCODE");
+  expect(response.body).not.toContain(env.BURNER_PASSCODE);
+  expect(response.json()).not.toHaveProperty("BURNER_PASSCODE");
 });
 
 it("protects API routes and invalidates a logged-out cookie", async () => {
@@ -165,7 +165,7 @@ it("protects API routes and invalidates a logged-out cookie", async () => {
 });
 
 it("expires sessions and invalidates sessions on credential rotation", async () => {
-  const temp = mkdtempSync(join(tmpdir(), "barner-auth-"));
+  const temp = mkdtempSync(join(tmpdir(), "burner-auth-"));
   cleanup.push(() => rmSync(temp, { recursive: true, force: true }));
   const path = join(temp, "db.sqlite");
   const { app, login, advance } = await fixture(path, { SESSION_DAYS: "1" });
@@ -180,7 +180,7 @@ it("expires sessions and invalidates sessions on credential rotation", async () 
   advance(86400000);
   expect((await app.inject(request)).statusCode).toBe(401);
   const rotated = await fixture(path, {
-    BARNER_PASSCODE: "rotated-fixture-passcode",
+    BURNER_PASSCODE: "rotated-fixture-passcode",
   });
   expect((await rotated.app.inject(request)).statusCode).toBe(401);
   const [current] = (await rotated.login("rotated-fixture-passcode")).cookies;
@@ -202,7 +202,7 @@ it("locks an IP after five failures and unlocks after fifteen minutes", async ()
   const blocked = await login();
   expect(blocked.statusCode).toBe(429);
   expect(blocked.json().retryAfter).toBe(900);
-  expect((await login(env.BARNER_PASSCODE, "192.0.2.2")).statusCode).toBe(204);
+  expect((await login(env.BURNER_PASSCODE, "192.0.2.2")).statusCode).toBe(204);
   advance(900000);
   expect((await login()).statusCode).toBe(204);
 });
@@ -213,7 +213,7 @@ it("locks all IPs on the twentieth failure inside the rolling window", async () 
   advance(900000);
   for (let i = 1; i <= 20; i++)
     expect((await login("wrong", `192.0.2.${i}`)).statusCode).toBe(401);
-  expect((await login(env.BARNER_PASSCODE, "192.0.2.100")).statusCode).toBe(
+  expect((await login(env.BURNER_PASSCODE, "192.0.2.100")).statusCode).toBe(
     429,
   );
   advance(900000);
@@ -237,7 +237,7 @@ it("reports degraded health and refuses authenticated burn and preview requests"
   };
   const config = loadConfig(env);
   const db = openDatabase(":memory:");
-  const root = mkdtempSync(join(tmpdir(), "barner-foundation-"));
+  const root = mkdtempSync(join(tmpdir(), "burner-foundation-"));
   cleanup.push(() => rmSync(root, { force: true, recursive: true }));
   const app = await createApp(
     config,
@@ -251,7 +251,7 @@ it("reports degraded health and refuses authenticated burn and preview requests"
   const login = await app.inject({
     method: "POST",
     url: "/api/auth/login",
-    payload: { email: env.BARNER_EMAIL, passcode: env.BARNER_PASSCODE },
+    payload: { email: env.BURNER_EMAIL, passcode: env.BURNER_PASSCODE },
   });
   const [cookie] = login.cookies;
   for (const operation of ["burns", "preview"]) {

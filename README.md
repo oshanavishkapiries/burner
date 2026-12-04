@@ -1,11 +1,11 @@
 <div align="center">
 
 ```text
- ____   _    ____  _   _ _____ ____
-| __ ) / \  |  _ \| \ | | ____|  _ \
-|  _ \/ _ \ | |_) |  \| |  _| | |_) |
-| |_) / ___ \|  _ <| |\  | |___|  _ <
-|____/_/   \_\_| \_\_| \_|_____|_| \_\
+ ____  _   _ ____  _   _ _____ ____
+| __ )| | | |  _ \| \ | | ____|  _ \
+|  _ \| | | | |_) |  \| |  _| | |_) |
+| |_) | |_| |  _ <| |\  | |___|  _ <
+|____/ \___/|_| \_\_| \_|_____|_| \_\
 
      burn subtitles into video  ▶
 ```
@@ -16,7 +16,7 @@
 
 </div>
 
-![Barner home](artifacts/screenshots/refine-visual-design/home.png)
+![Burner home](artifacts/screenshots/refine-visual-design/home.png)
 
 ## Features
 
@@ -31,7 +31,7 @@
 
 ## Demo
 
-![Barner walkthrough: upload, subtitles, preview, burn](docs/media/demo.gif)
+![Burner walkthrough: upload, subtitles, preview, burn](docs/media/demo.gif)
 
 [Watch the full-quality video](docs/media/demo.mp4) (upload → add subtitles →
 preview → burn 720p → download).
@@ -42,9 +42,9 @@ You need [Docker](https://docs.docker.com/engine/install/) with the Compose
 plugin (Docker Desktop with WSL 2 on Windows) and some free disk space.
 
 ```bash
-git clone https://github.com/oshanavishkapiries/barner.git
-cd barner
-cp .env.example .env        # then edit .env: set BARNER_EMAIL and BARNER_PASSCODE
+git clone https://github.com/oshanavishkapiries/burner.git
+cd burner
+cp .env.example .env        # then edit .env: set BURNER_EMAIL and BURNER_PASSCODE
 docker compose up -d
 ```
 
@@ -56,7 +56,7 @@ Day to day:
 
 | Task | Command |
 |------|---------|
-| Status / logs | `docker compose ps` · `docker compose logs -f barner` |
+| Status / logs | `docker compose ps` · `docker compose logs -f burner` |
 | Stop / start | `docker compose stop` · `docker compose up -d` |
 | Upgrade (source install) | `git pull && docker compose up -d --build` |
 
@@ -69,17 +69,17 @@ Set in `.env`. Only the first three are required.
 
 | Variable | Meaning | Default |
 |----------|---------|---------|
-| `BARNER_EMAIL` | Owner sign-in email | required |
-| `BARNER_PASSCODE` | Passcode, 8+ characters | required |
+| `BURNER_EMAIL` | Owner sign-in email | required |
+| `BURNER_PASSCODE` | Passcode, 8+ characters | required |
 | `STORAGE_LIMIT` | Storage budget, minimum `10GB` | required |
 | `PORT` | HTTP port | `8080` |
 | `RETENTION_DAYS` | Delete files after N days (`0` keeps forever) | `7` |
 | `DEFAULT_PRESET` / `DEFAULT_CODEC` | Output defaults | `1080p` / `h264` |
-| `BARNER_DATA` | Host folder for data (default: Docker volume) | volume |
+| `BURNER_DATA` | Host folder for data (default: Docker volume) | volume |
 
 All options are documented in [.env.example](.env.example).
 
-> **Security:** Barner serves plain HTTP. Before exposing it to the internet,
+> **Security:** Burner serves plain HTTP. Before exposing it to the internet,
 > use a strong passcode and ideally put it behind your own HTTPS proxy or VPN.
 
 ## Documentation

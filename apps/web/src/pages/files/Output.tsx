@@ -35,7 +35,7 @@ import {
   type EncodingSpeed,
   type MediaInfo,
   type SubtitleRenderSpec,
-} from "@barner/shared";
+} from "@burner/shared";
 import { copyText } from "../../clipboard.js";
 import type { Api } from "./FilesPage.js";
 import { PreviewDialog } from "./PreviewDialog.js";

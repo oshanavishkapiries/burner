@@ -16,7 +16,7 @@ export const displayFont =
   '"Google Sans Flex Variable", "Google Sans", Roboto, "Noto Sans Sinhala", sans-serif';
 const bodyFont = 'Roboto, "Noto Sans Sinhala", sans-serif';
 
-export function barnerTheme(isDark: boolean) {
+export function burnerTheme(isDark: boolean) {
   const t = isDark ? dark : light;
   const display = { fontFamily: displayFont, fontWeight: 500 };
   return createTheme({

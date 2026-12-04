@@ -7,7 +7,7 @@ import { randomUUID } from "node:crypto";
 import { FileStore } from "@tus/file-store";
 import { ERRORS, EVENTS, Server } from "@tus/server";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { formatBytes } from "@barner/shared";
+import { formatBytes } from "@burner/shared";
 import { day } from "../jobs/repository.js";
 import type { JobScheduler } from "../jobs/scheduler.js";
 import { InsufficientStorage, type Storage } from "../storage/service.js";

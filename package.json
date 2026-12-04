@@ -1,5 +1,5 @@
 {
-  "name": "barner",
+  "name": "burner",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -8,7 +8,7 @@
   ],
   "scripts": {
     "dev": "npm run build && node --env-file-if-exists=.env apps/server/dist/index.js",
-    "build": "npm run build --workspace @barner/shared && npm run build --workspace @barner/server && npm run build --workspace @barner/web",
+    "build": "npm run build --workspace @burner/shared && npm run build --workspace @burner/server && npm run build --workspace @burner/web",
     "test": "vitest run",
     "lint": "eslint .",
     "format": "prettier --write .",

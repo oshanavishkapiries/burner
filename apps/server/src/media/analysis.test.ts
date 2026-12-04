@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { Readable } from "node:stream";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import type { VideoDetails } from "@barner/shared";
+import type { VideoDetails } from "@burner/shared";
 import { createApp } from "../app.js";
 import { loadConfig } from "../config.js";
 import { openDatabase } from "../db.js";
@@ -18,12 +18,12 @@ afterEach(async () => {
 });
 
 async function setup(legacy = false) {
-  const root = await mkdtemp(join(tmpdir(), "barner-analysis-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-analysis-"));
   cleanups.push(() => rm(root, { force: true, recursive: true }));
   const db = openDatabase(":memory:");
   const config = loadConfig({
-    BARNER_EMAIL: "owner@example.test",
-    BARNER_PASSCODE: "fixture-passcode",
+    BURNER_EMAIL: "owner@example.test",
+    BURNER_PASSCODE: "fixture-passcode",
     STORAGE_LIMIT: "10GB",
     LOG_LEVEL: "silent",
   });
@@ -59,7 +59,7 @@ async function setup(legacy = false) {
   const login = await app.inject({
     method: "POST",
     url: "/api/auth/login",
-    payload: { email: config.BARNER_EMAIL, passcode: config.BARNER_PASSCODE },
+    payload: { email: config.BURNER_EMAIL, passcode: config.BURNER_PASSCODE },
   });
   const headers = {
     cookie: (login.headers["set-cookie"] as string).split(";")[0],

@@ -9,7 +9,7 @@ import {
   type MediaInfo,
   type SubtitleInfo,
   type SubtitleOption,
-} from "@barner/shared";
+} from "@burner/shared";
 import { safeName } from "../ingest/classify.js";
 import {
   InsufficientStorage,

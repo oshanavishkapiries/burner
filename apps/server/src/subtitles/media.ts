@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { copyFile, open, readFile, stat } from "node:fs/promises";
 import { extname, join } from "node:path";
-import type { MediaInfo, SubtitleRenderSpec } from "@barner/shared";
+import type { MediaInfo, SubtitleRenderSpec } from "@burner/shared";
 import type { Storage } from "../storage/service.js";
 import {
   imageFormat,

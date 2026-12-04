@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Barner is a single-user, self-hosted web tool that burns subtitles into long videos
+  Burner is a single-user, self-hosted web tool that burns subtitles into long videos
   (movies, TV episodes; multi-GB, hours long). Product overview: docs/overview.md.
   Binding architecture decisions: docs/adr/ (read the relevant ADR before planning).
   Constraints:

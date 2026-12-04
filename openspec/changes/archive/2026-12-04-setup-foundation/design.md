@@ -43,24 +43,24 @@ Dockerfile, docker-compose.yml, .env.example
   libzimg, libx264, libx265 (e.g. the BtbN/johnvansickle-style GPL static build,
   pinned by version + SHA-256 in the Dockerfile). `ffprobe` from the same build.
 - `aria2` and `7zip` (`7zz`) from Debian packages; fonts copied from `fonts/` in the
-  repo (OFL licences included) into `/usr/share/fonts/barner`, plus a fontconfig
+  repo (OFL licences included) into `/usr/share/fonts/burner`, plus a fontconfig
   conf that adds `/data/fonts` and sets Sinhala/Latin fallbacks.
-- Runs as non-root user `barner` (UID 1000); `/data` owned by it. Entrypoint creates
+- Runs as non-root user `burner` (UID 1000); `/data` owned by it. Entrypoint creates
   `/data/{db,files,tmp,fonts}` if missing.
 - `HEALTHCHECK` calls `/api/health`.
 
 ### docker-compose.yml
 ```yaml
 services:
-  barner:
-    image: ghcr.io/oshanavishkapiries/barner:latest
+  burner:
+    image: ghcr.io/oshanavishkapiries/burner:latest
     build: .
     env_file: .env
     ports: ["${PORT:-8080}:${PORT:-8080}"]
-    volumes: ["${BARNER_DATA:-barner-data}:/data"]
+    volumes: ["${BURNER_DATA:-burner-data}:/data"]
     restart: unless-stopped
 volumes:
-  barner-data: {}
+  burner-data: {}
 ```
 
 ### Configuration

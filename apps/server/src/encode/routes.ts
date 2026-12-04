@@ -12,7 +12,7 @@ import {
   subtitleRenderSpecSchema,
   type Health,
   type LibraryFile,
-} from "@barner/shared";
+} from "@burner/shared";
 import type { Config } from "../config.js";
 import type { JobScheduler } from "../jobs/scheduler.js";
 import type { Storage } from "../storage/service.js";

@@ -8,7 +8,7 @@ import {
   type LibraryFile,
   type LibraryEvent,
   type JobEvent,
-} from "@barner/shared";
+} from "@burner/shared";
 import { FileInUse, Storage } from "./service.js";
 
 export function registerStorageRoutes(

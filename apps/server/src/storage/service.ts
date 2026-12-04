@@ -11,7 +11,7 @@ import {
   type LibraryEvent,
   type JobEvent,
   type StorageUsage,
-} from "@barner/shared";
+} from "@burner/shared";
 import {
   hasCode,
   LocalAdapter,

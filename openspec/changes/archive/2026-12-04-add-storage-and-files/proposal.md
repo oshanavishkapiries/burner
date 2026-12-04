@@ -3,7 +3,7 @@
 ## Why
 
 Every later feature produces or consumes multi-gigabyte files. Before any file
-enters Barner we need one place that stores files, enforces the single storage
+enters Burner we need one place that stores files, enforces the single storage
 limit without failing midway, cleans up old files, lets the user see and manage
 everything, and gives every file a login-free direct download link.
 

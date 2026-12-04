@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { FastifyInstance } from "fastify";
-import { formatBytes } from "@barner/shared";
+import { formatBytes } from "@burner/shared";
 import { JobError } from "../jobs/process.js";
 import type { JobContext, JobScheduler } from "../jobs/scheduler.js";
 import { InsufficientStorage } from "../storage/service.js";

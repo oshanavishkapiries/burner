@@ -36,7 +36,7 @@ async function serve(listener: RequestListener) {
 }
 
 async function fixture(limit = 40 * GB) {
-  const root = await mkdtemp(join(tmpdir(), "barner-link-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-link-"));
   const db = openDatabase(join(root, "db.sqlite"));
   const storage = new Storage(db, root, limit, 0, {
     statfs: () => ({ bavail: 100 * GB, bsize: 1 }),

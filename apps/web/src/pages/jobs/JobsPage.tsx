@@ -26,7 +26,7 @@ import {
   jobEvents,
   type JobSummary,
   type JobState,
-} from "@barner/shared";
+} from "@burner/shared";
 import { copyText } from "../../clipboard.js";
 import { SystemPanel } from "./SystemPanel.js";
 import { KindIcon } from "../../brand/KindIcon.js";

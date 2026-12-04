@@ -16,10 +16,10 @@ illustrations.
   an existing Google logo exactly.
 - Workflow: Codex image generation produces raster concepts
   (`artifacts/brand/concepts/`); the chosen concept is redrawn as a clean SVG
-  (`assets/brand/barner-mark.svg`); `scripts/brand/export.py` (Pillow + CairoSVG)
+  (`assets/brand/burner-mark.svg`); `scripts/brand/export.py` (Pillow + CairoSVG)
   renders favicon `.ico`, PNG sizes 16–512, a maskable icon and an Apple touch
   icon into `apps/web/public/`.
-- Wordmark: "Barner" set in Google Sans Flex, grey `#444746` / `#E3E3E3`, next to
+- Wordmark: "Burner" set in Google Sans Flex, grey `#444746` / `#E3E3E3`, next to
   the mark — like "Google Drive" in the Drive app bar.
 
 ### Colour tokens (light / dark)

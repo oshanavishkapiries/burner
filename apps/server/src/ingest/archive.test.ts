@@ -26,7 +26,7 @@ afterEach(async () => {
 });
 
 async function setup(name: string, limit = 100_000_000) {
-  const root = await mkdtemp(join(tmpdir(), "barner-extract-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-extract-"));
   const db = openDatabase(join(root, "db.sqlite"));
   let now = Date.now();
   const jobs = new JobRepository(db, () => now);

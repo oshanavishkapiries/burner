@@ -13,7 +13,7 @@ import { detectResources, deriveTuning, readDisk } from "./resources.js";
 const gib = 1024 ** 3;
 let root: string;
 beforeEach(() => {
-  root = mkdtempSync(join(tmpdir(), "barner-cgroup-"));
+  root = mkdtempSync(join(tmpdir(), "burner-cgroup-"));
 });
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 

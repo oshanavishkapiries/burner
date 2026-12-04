@@ -1,6 +1,6 @@
-# Barner design system
+# Burner design system
 
-Barner follows Google's Material 3 with a Google-product look (Drive is the
+Burner follows Google's Material 3 with a Google-product look (Drive is the
 reference). Decisions: [ADR 0011](adr/0011-material-design-system.md),
 [ADR 0013](adr/0013-visual-identity.md). Spec: `visual-design`.
 
@@ -57,7 +57,7 @@ dialogs 28 px; menus 12 px; snackbars 8 px.
 
 - Mark: a flame (burn) with a play button, in the four accents. Use
   `<Logo />` (app bar) or `<Logo large />` (Home): mark + wordmark.
-- ≤ 48 px (favicons) use `barner-mark-small.svg`: larger play button.
+- ≤ 48 px (favicons) use `burner-mark-small.svg`: larger play button.
 - Keep clear space of ¼ of the mark size; do not recolour, rotate or add effects.
 - Regenerate icons after editing the SVG:
   `pip install pillow cairosvg && python scripts/brand/export.py`.

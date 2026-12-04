@@ -15,11 +15,11 @@ afterEach(async () => {
 async function fixture() {
   let time = Date.now();
   const now = () => time;
-  const root = await mkdtemp(join(tmpdir(), "barner-uploads-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-uploads-"));
   cleanups.push(() => rm(root, { force: true, recursive: true }));
   const db = openDatabase(":memory:");
   const config = loadConfig({
-    BARNER_EMAIL: "owner@example.test", BARNER_PASSCODE: "fixture-passcode",
+    BURNER_EMAIL: "owner@example.test", BURNER_PASSCODE: "fixture-passcode",
     STORAGE_LIMIT: "10GB", LOG_LEVEL: "error",
   });
   const storage = new Storage(db, root, config.STORAGE_LIMIT, 7, {
@@ -29,7 +29,7 @@ async function fixture() {
   cleanups.push(() => app.close());
   const login = await app.inject({
     method: "POST", url: "/api/auth/login",
-    payload: { email: config.BARNER_EMAIL, passcode: config.BARNER_PASSCODE },
+    payload: { email: config.BURNER_EMAIL, passcode: config.BURNER_PASSCODE },
   });
   const cookie = (login.headers["set-cookie"] as string).split(";")[0];
   const headers = { cookie, "tus-resumable": "1.0.0" };

@@ -14,7 +14,7 @@ import {
 } from "../packages/shared/dist/index.js";
 
 // Run inside the built image with --cpus=4 and this script mounted at /app/scripts.
-const temp = await mkdtemp(join(tmpdir(), "barner-benchmark-test-"));
+const temp = await mkdtemp(join(tmpdir(), "burner-benchmark-test-"));
 const db = openDatabase(":memory:");
 try {
   const hardware = detectResources();

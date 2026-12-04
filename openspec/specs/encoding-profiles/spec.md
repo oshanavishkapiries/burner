@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Specifies the exact outputs Barner produces — quality presets, codecs, bitrates, audio handling and container — and how unusual sources are normalised so every output plays on common TVs, phones and PCs.
+Specifies the exact outputs Burner produces — quality presets, codecs, bitrates, audio handling and container — and how unusual sources are normalised so every output plays on common TVs, phones and PCs.
 
 ## Requirements
 

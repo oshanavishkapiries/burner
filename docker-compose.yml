@@ -1,12 +1,13 @@
+name: burner
 services:
-  barner:
-    image: ghcr.io/oshanavishkapiries/barner:latest
+  burner:
+    image: ghcr.io/oshanavishkapiries/burner:latest
     build: .
     env_file: .env
     ports:
       - "${PORT:-8080}:${PORT:-8080}"
     volumes:
-      - "${BARNER_DATA:-barner-data}:/data"
+      - "${BURNER_DATA:-burner-data}:/data"
     restart: unless-stopped
 volumes:
-  barner-data:
+  burner-data:

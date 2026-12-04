@@ -13,7 +13,7 @@
 
 ## 3. Database
 
-- [x] 3.1 Add better-sqlite3 connection (WAL, foreign keys on) at `/data/db/barner.sqlite` and a forward-only migration runner over `migrations/NNN_*.sql` with a `schema_migrations` table; verify tests that migrations apply once and are idempotent on restart
+- [x] 3.1 Add better-sqlite3 connection (WAL, foreign keys on) at `/data/db/burner.sqlite` and a forward-only migration runner over `migrations/NNN_*.sql` with a `schema_migrations` table; verify tests that migrations apply once and are idempotent on restart
 
 ## 4. Authentication
 
@@ -23,7 +23,7 @@
 
 ## 5. Docker image and health
 
-- [x] 5.1 Write the multi-stage Dockerfile (pinned static ffmpeg/ffprobe with checksum, aria2, 7zz, Node runtime, non-root user, `/data` layout entrypoint, HEALTHCHECK) and `docker-compose.yml` with `${BARNER_DATA:-barner-data}:/data`; verify `docker compose up -d` serves the login page and `ffmpeg -filters` lists subtitles, ass, overlay, zscale, tonemap
+- [x] 5.1 Write the multi-stage Dockerfile (pinned static ffmpeg/ffprobe with checksum, aria2, 7zz, Node runtime, non-root user, `/data` layout entrypoint, HEALTHCHECK) and `docker-compose.yml` with `${BURNER_DATA:-burner-data}:/data`; verify `docker compose up -d` serves the login page and `ffmpeg -filters` lists subtitles, ass, overlay, zscale, tonemap
 - [x] 5.2 Add bundled fonts with licence files and fontconfig config (bundled dir, `/data/fonts`, Sinhala/Latin fallbacks); verify `fc-list` in the container lists all six families and a font dropped into `/data/fonts` appears after restart
 - [x] 5.3 Implement the Sinhala shaping self-check and `GET /api/health` (status, sinhalaShaping, tool versions); verify an integration test inside the container returns `sinhalaShaping:true`, and a unit test with a mocked identical-frame result returns false
 
@@ -37,4 +37,4 @@
 
 ## 7. User guide
 
-- [ ] 7.1 Write `docs/user-guide.md`: requirements, installing Docker on Linux (Docker Engine) and Windows (Docker Desktop + WSL2, `.wslconfig`), creating `.env` from `.env.example`, `BARNER_DATA` for a bigger disk, start/stop/logs, upgrade (`docker compose pull && docker compose up -d`), backup/restore of `/data`, troubleshooting, security note (plain HTTP, optional own proxy/VPN, BitTorrent policy of VPS providers); verify by following it on a fresh Linux VM to a working login
+- [ ] 7.1 Write `docs/user-guide.md`: requirements, installing Docker on Linux (Docker Engine) and Windows (Docker Desktop + WSL2, `.wslconfig`), creating `.env` from `.env.example`, `BURNER_DATA` for a bigger disk, start/stop/logs, upgrade (`docker compose pull && docker compose up -d`), backup/restore of `/data`, troubleshooting, security note (plain HTTP, optional own proxy/VPN, BitTorrent policy of VPS providers); verify by following it on a fresh Linux VM to a working login

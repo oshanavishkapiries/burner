@@ -17,7 +17,7 @@ import {
   type MediaInfo,
   type VideoDetails,
   type SubtitleRenderSpec,
-} from "@barner/shared";
+} from "@burner/shared";
 import { Section } from "./VideoSection.js";
 import { Output } from "./Output.js";
 import { Subtitles } from "./Subtitles.js";

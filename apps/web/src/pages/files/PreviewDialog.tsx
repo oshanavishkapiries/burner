@@ -13,7 +13,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import type { JobSummary } from "@barner/shared";
+import type { JobSummary } from "@burner/shared";
 import type { Api } from "./FilesPage.js";
 import {
   downloadUrl,

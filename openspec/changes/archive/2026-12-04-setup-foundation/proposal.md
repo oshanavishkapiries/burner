@@ -2,7 +2,7 @@
 
 ## Why
 
-Barner has no code yet. Every later feature (storage, ingest, subtitles, burn jobs)
+Burner has no code yet. Every later feature (storage, ingest, subtitles, burn jobs)
 needs a runnable, deployable skeleton: a Docker image containing the media tools,
 environment-based configuration, single-user login, and the Material 3–style UI
 shell that all pages share. Building this first makes every later change shippable
@@ -18,7 +18,7 @@ on its own.
 - Configuration loader: validates all environment variables at startup and refuses
   to start with a clear message when required values are missing or invalid.
 - SQLite database with migrations under `/data/db`.
-- Login with `BARNER_EMAIL` / `BARNER_PASSCODE`, sessions, logout, lockout.
+- Login with `BURNER_EMAIL` / `BURNER_PASSCODE`, sessions, logout, lockout.
 - Health endpoint including a Sinhala-shaping self-check of the media toolchain.
 - Web app shell: Material 3 theme (light/dark), top app bar with Home / Jobs / Files,
   responsive navigation, login page, empty Home page with the main input box
@@ -29,8 +29,8 @@ on its own.
 ## Capabilities
 
 ### New Capabilities
-- `deployment`: How Barner is packaged, started, persisted and upgraded with Docker, and what the image guarantees (toolchain, fonts, health).
-- `configuration`: The environment variables Barner reads, their defaults, validation and startup failure behaviour.
+- `deployment`: How Burner is packaged, started, persisted and upgraded with Docker, and what the image guarantees (toolchain, fonts, health).
+- `configuration`: The environment variables Burner reads, their defaults, validation and startup failure behaviour.
 - `authentication`: Single-user login, sessions, logout, lockout and which routes are protected.
 - `app-shell`: The shared web UI frame: theme, navigation, responsive layout, login screen and global states.
 

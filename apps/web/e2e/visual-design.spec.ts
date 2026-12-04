@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
 test.skip(
-  Boolean(process.env.BARNER_E2E_URL),
+  Boolean(process.env.BURNER_E2E_URL),
   "The visual tests use the local fixture library",
 );
 
@@ -61,7 +61,7 @@ test("brand assets, fonts and icons are self-hosted", async ({ page, baseURL }) 
   const manifest = await (
     await page.request.get("/assets/brand/manifest.webmanifest")
   ).json();
-  expect(manifest.name).toBe("Barner");
+  expect(manifest.name).toBe("Burner");
   await page.evaluate(() => document.fonts.ready);
   expect(
     await page.evaluate(() => document.fonts.check('16px "Google Sans Flex Variable"')),
@@ -71,7 +71,7 @@ test("brand assets, fonts and icons are self-hosted", async ({ page, baseURL }) 
 
 test("login shows the brand and an illustration", async ({ page }) => {
   await page.goto("/login");
-  await expect(page.getByRole("img", { name: "Barner" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Burner" })).toBeVisible();
   await expect(page.locator("[data-illustration]")).toHaveAttribute("aria-hidden", "true");
   await shot(page, "login");
 });

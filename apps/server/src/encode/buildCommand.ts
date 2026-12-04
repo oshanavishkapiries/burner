@@ -6,7 +6,7 @@ import {
   type EncodingPreset,
   type EncodingSpeed,
   type MediaInfo,
-} from "@barner/shared";
+} from "@burner/shared";
 import type { buildSubtitleInput } from "../subtitles/render.js";
 
 export interface EncodingProfile {

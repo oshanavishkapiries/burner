@@ -39,8 +39,8 @@ afterEach(async () => {
 });
 
 function fixture() {
-  const root = mkdtempSync(join(tmpdir(), "barner-http-"));
-  const path = join(root, "db", "barner.sqlite");
+  const root = mkdtempSync(join(tmpdir(), "burner-http-"));
+  const path = join(root, "db", "burner.sqlite");
   cleanup.push(() => rmSync(root, { force: true, recursive: true }));
   let time = Date.UTC(2026, 11, 3);
   const now = () => time;
@@ -49,8 +49,8 @@ function fixture() {
     before?: (storage: Storage) => void,
   ) {
     const config = loadConfig({
-      BARNER_EMAIL: credentials.email,
-      BARNER_PASSCODE: credentials.passcode,
+      BURNER_EMAIL: credentials.email,
+      BURNER_PASSCODE: credentials.passcode,
       STORAGE_LIMIT: "500GB",
       LOG_LEVEL: "silent",
       ...overrides,
@@ -79,7 +79,7 @@ function fixture() {
       url: "/api/auth/login",
       payload: {
         ...credentials,
-        passcode: config.BARNER_PASSCODE,
+        passcode: config.BURNER_PASSCODE,
       },
     });
     expect(login.statusCode).toBe(204);
@@ -90,7 +90,7 @@ function fixture() {
     });
     const library = async () =>
       (await app.inject({ url: "/api/files", headers })).json<
-        import("@barner/shared").LibraryFile[]
+        import("@burner/shared").LibraryFile[]
       >();
     return { app, db, storage, headers, library };
   }
@@ -158,7 +158,7 @@ it("uses the configured origin and preserves encrypted random links across passc
   expect(readFileSync(context.path).includes(token)).toBe(false);
   const second = await context.start({
     ...options,
-    BARNER_PASSCODE: "new-fixture-passcode",
+    BURNER_PASSCODE: "new-fixture-passcode",
   });
   expect((await second.library())[0].link!.url).toBe(url);
   expect((await second.app.inject(new URL(url).pathname)).body).toBe("movie");

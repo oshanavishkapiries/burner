@@ -11,7 +11,7 @@ export async function uploadFile(file: File, showError: (message: string) => voi
     endpoint: "/api/uploads",
     chunkSize: 50_000_000,
     retryDelays: [0, 1000, 3000, 10_000, 30_000, 60_000],
-    fingerprint: async () => `barner-${location.origin}-${fingerprint}`,
+    fingerprint: async () => `burner-${location.origin}-${fingerprint}`,
     removeFingerprintOnSuccess: true,
     metadata: { filename: file.name },
     onSuccess: release,

@@ -16,7 +16,7 @@ afterEach(async () => {
   for (const close of cleanup.splice(0).reverse()) await close();
 });
 async function setup(limit = 1000, canStart?: (kind: keyof typeof limits) => boolean) {
-  const root = await mkdtemp(join(tmpdir(), "barner-jobs-"));
+  const root = await mkdtemp(join(tmpdir(), "burner-jobs-"));
   const path = join(root, "jobs.sqlite");
   let time = Date.now();
   const open = () => {

@@ -21,10 +21,10 @@ import {
   type SubtitleInfo,
   type SubtitleOption,
   type SubtitleRenderSpec,
-} from "@barner/shared";
+} from "@burner/shared";
 import type { Api } from "./FilesPage.js";
 
-const styleKey = "barner.style.v1";
+const styleKey = "burner.style.v1";
 type Style = SubtitleRenderSpec["style"];
 const encodings = [
   "UTF-8",

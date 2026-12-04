@@ -11,7 +11,7 @@ it.each([
   ["movie.srt", "310a", "subtitle"],
   ["movie.mkv", "1a45dfa3", "video"],
 ])("classifies %s from its contents and filename", async (name, header, kind) => {
-  const directory = await mkdtemp(join(tmpdir(), "barner-classify-"));
+  const directory = await mkdtemp(join(tmpdir(), "burner-classify-"));
   try {
     const path = join(directory, name);
     await writeFile(path, Buffer.from(header, "hex"));

@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Readable } from "node:stream";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { defaultSubtitleStyle, type SubtitleRenderSpec } from "@barner/shared";
+import { defaultSubtitleStyle, type SubtitleRenderSpec } from "@burner/shared";
 import { openDatabase } from "../db.js";
 import { Storage } from "../storage/service.js";
 import { inspectVideo } from "../media/inspect.js";
@@ -23,7 +23,7 @@ let db: ReturnType<typeof openDatabase>;
 let storage: Storage;
 
 beforeEach(async () => {
-  root = await mkdtemp(join(tmpdir(), "barner-render-"));
+  root = await mkdtemp(join(tmpdir(), "burner-render-"));
   work = join(root, "render");
   await mkdir(work);
   fontConfig = join(root, "fonts.conf");

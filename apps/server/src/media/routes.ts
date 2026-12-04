@@ -3,7 +3,7 @@ import {
   mediaInfoSchema,
   type LibraryFile,
   type VideoDetails,
-} from "@barner/shared";
+} from "@burner/shared";
 import type { JobScheduler } from "../jobs/scheduler.js";
 import type { Storage } from "../storage/service.js";
 import { inspectVideo, UnplayableVideo } from "./inspect.js";

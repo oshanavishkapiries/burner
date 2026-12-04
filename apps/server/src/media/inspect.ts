@@ -1,6 +1,6 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { mediaInfoSchema } from "@barner/shared";
+import { mediaInfoSchema } from "@burner/shared";
 import { JobError } from "../jobs/process.js";
 
 const exec = promisify(execFile);

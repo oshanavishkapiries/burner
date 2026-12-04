@@ -1,6 +1,6 @@
-# Barner — Platform Overview
+# Burner — Platform Overview
 
-Barner is a **self-hosted web tool that burns (hardcodes) subtitles into videos**.
+Burner is a **self-hosted web tool that burns (hardcodes) subtitles into videos**.
 It is built for long-form content — full movies and TV-series episodes that are
 hours long and several gigabytes in size — and runs on a single machine (usually a
 powerful VPS) inside Docker.
@@ -106,7 +106,7 @@ the UI never removes features; advanced options live behind "Advanced" panels.
                     Browser (React + Vite SPA, Material 3 style)
                                    │  HTTP (PORT)
 ┌──────────────────────────────────┼─────────────────────────────────────┐
-│ Docker container "barner"        ▼                                     │
+│ Docker container "burner"        ▼                                     │
 │  ┌─────────────────────────────────────────────────────────────────┐   │
 │  │ Node.js + TypeScript (Fastify)                                  │   │
 │  │  auth · REST API · tus upload · download links · static SPA     │   │
@@ -117,7 +117,7 @@ the UI never removes features; advanced options live behind "Advanced" panels.
 │  (libass + HarfBuzz)  (HTTP/torrent)                                   │
 │                                                                        │
 │  /data  (Docker volume or bind mount)                                  │
-│    ├── db/barner.sqlite      ├── files/  (Local storage adapter)       │
+│    ├── db/burner.sqlite      ├── files/  (Local storage adapter)       │
 │    ├── tmp/  (per-job work)  └── fonts/  (user-added fonts, optional)  │
 └────────────────────────────────────────────────────────────────────────┘
 ```
@@ -147,6 +147,6 @@ Each change is self-contained: implement one, verify, archive it (its specs move
 - **Burn / hardsub** — render subtitles into the video pixels (not a selectable track).
 - **Ingest** — any way a file enters the platform.
 - **Job** — a persisted background task (transfer, extraction, analysis, preview, burn).
-- **Storage limit** — the single byte budget (`STORAGE_LIMIT`) shared by everything Barner stores.
+- **Storage limit** — the single byte budget (`STORAGE_LIMIT`) shared by everything Burner stores.
 - **Reservation** — bytes set aside before an operation starts so it cannot run out of space midway.
 - **Download link** — `/d/<token>/<filename>` URL that downloads a file without login.
